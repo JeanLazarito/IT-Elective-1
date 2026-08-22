@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>PHP Exercises</title>
 </head>
 
 <body>
@@ -24,11 +24,11 @@
         }
         ?>
 
-        <label for="fahrenheit">Fahrenheit:</label>
+        <label>Fahrenheit:</label>
         <input type="text" name="fahrenheit" value="<?php echo $fahrenheit; ?>" required> =
 
         <input type="text" name="celcius" value="<?php echo $result; ?>" readonly>
-        <label for="celcius">Celcius</label><br><br>
+        <label>Celcius</label><br><br>
 
         <input type="submit" name="btnConvert" value="Convert">
     </form>

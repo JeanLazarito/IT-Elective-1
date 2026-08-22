@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>PHP Exercises</title>
 </head>
 
 <body>
@@ -41,13 +41,13 @@
             $monthly_payable = number_format($raw_monthly, 2);
         }
         ?>
-        <label for="amount">Amount Needed:</label>
+        <label>Amount Needed:</label>
         <input type="text" name="amount" required><br><br>
 
-        <label for="rate">Interest Rate:</label>
+        <label>Interest Rate:</label>
         <input type="text" name="rate" required><br><br>
 
-        <label for="payment">Payment Period:</label>
+        <label>Payment Period:</label>
         <input type="text" name="period"><br><br>
 
         <input type="submit" name="btnCompute" value="Compute"><br><br>
