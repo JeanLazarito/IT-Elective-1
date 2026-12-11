@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Enrollment;
+use App\Models\Student;
+use App\Models\Subject;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class EnrollmentController extends Controller
+{
+    public function index(Request $request)
+    {
+        $query = Enrollment::with(['student', 'subject'])->latest();
+
+        if ($request->filled('student_id')) {
+            $query->where('student_id', $request->student_id);
+        }
+
+        return view('enrollments.index', [
+            'enrollments' => $query->paginate(10)->withQueryString(),
+            'students' => Student::where('status', 'Enrolled')->orderBy('full_name')->get(),
+            'subjects' => Subject::orderBy('code')->get(),
+        ]);
+    }
+
+    // Enroll one student in several subjects at once
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'student_id' => 'required|exists:students,id',
+            'school_year' => ['required', 'regex:/^\d{4}-\d{4}$/'],
+            'semester' => 'required|in:1st,2nd,Summer',
+            'subjects' => 'required|array|min:1',
+            'subjects.*' => 'exists:subjects,id',
+        ]);
+
+        $added = 0;
+
+        // All subjects are saved together, or none are if something fails
+        DB::transaction(function () use ($data, &$added) {
+            foreach ($data['subjects'] as $subjectId) {
+                $enrollment = Enrollment::firstOrCreate([
+                    'student_id' => $data['student_id'],
+                    'subject_id' => $subjectId,
+                    'school_year' => $data['school_year'],
+                    'semester' => $data['semester'],
+                ]);
+                if ($enrollment->wasRecentlyCreated) {
+                    $added++;
+                }
+            }
+        });
+
+        return redirect('/enrollments')->with('success', "$added subject(s) enrolled.");
+    }
+
+    public function destroy(Enrollment $enrollment)
+    {
+        $enrollment->delete();
+
+        return redirect('/enrollments')->with('success', 'Enrollment removed.');
+    }
+}
