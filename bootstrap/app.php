@@ -18,5 +18,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo('/login');
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // Database unreachable (MySQL stopped, wrong .env settings, missing database): show a friendly page
+        $exceptions->render(function (Throwable $e) {
+            $pdo = $e instanceof PDOException ? $e : $e->getPrevious();
+            $connectionErrors = [2002, 2006, 1045, 1049]; // refused/gone away, bad login, unknown database
+            if ($pdo instanceof PDOException && in_array((int) ($pdo->errorInfo[1] ?? $pdo->getCode()), $connectionErrors, true)) {
+                return response()->view('errors.database', [], 503);
+            }
+        });
     })->create();

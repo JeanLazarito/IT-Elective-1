@@ -47,7 +47,7 @@ class CourseController extends Controller
     private function rules(?Course $course = null): array
     {
         return [
-            'code' => ['required', 'string', 'max:15', Rule::unique('courses', 'code')->ignore($course?->id)],
+            'code' => ['required', Rule::in(array_keys(Course::CHOICES)), Rule::unique('courses', 'code')->ignore($course?->id)],
             'name' => 'required|string|max:120',
         ];
     }

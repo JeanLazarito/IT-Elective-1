@@ -1,3 +1,26 @@
+# SIMS (Student Information Management System)
+
+## Setup with MySQL (Laragon + phpMyAdmin)
+
+1. Start Laragon, then open phpMyAdmin and create an empty database named
+   `sims` (collation `utf8mb4_unicode_ci`).
+2. In this folder:
+
+       composer install
+       copy .env.example .env      (on macOS/Linux: cp .env.example .env)
+       php artisan key:generate
+       php artisan migrate:fresh --seed
+       php artisan serve
+
+The `.env.example` defaults are `DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`,
+`DB_PORT=3306`, `DB_DATABASE=sims`, `DB_USERNAME=root` and an empty
+`DB_PASSWORD`, which match a stock Laragon install. Change them in `.env` if
+your MySQL user has a password.
+
+Demo logins: admin@sims.test, staff@sims.test, student@sims.test (password: `password`).
+
+---
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">

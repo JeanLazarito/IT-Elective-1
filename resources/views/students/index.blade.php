@@ -14,7 +14,7 @@
         <form id="addStudentForm" method="POST" action="/students" enctype="multipart/form-data">
             @csrf
             @include('students._form', ['student' => null])
-            <button id="saveStudent" class="btn btnPrimary">Save student</button>
+            <button id="saveStudent" class="btn btnPrimary"><x-icon name="check" />Save student</button>
         </form>
     </section>
 
@@ -34,8 +34,8 @@
                 <option value="az" @selected(request('sort') == 'az')>Name A–Z</option>
                 <option value="za" @selected(request('sort') == 'za')>Name Z–A</option>
             </select>
-            <button class="btn">Search</button>
-            <a class="btn" href="/students">Clear</a>
+            <button class="btn"><x-icon name="search" />Search</button>
+            <a class="btn" href="/students"><x-icon name="x" />Clear</a>
         </form>
 
         @if ($students->isEmpty())
@@ -73,13 +73,13 @@
                         <td>{{ $student->created_at->format('M j, Y') }}</td>
                         <td>
                             <div class="rowActions">
-                                <a class="btn btnSmall" href="/students/{{ $student->id }}/edit">Edit</a>
-                                <a class="btn btnSmall" href="/reports/grades/{{ $student->id }}">Grades</a>
+                                <a class="btn btnSmall" href="/students/{{ $student->id }}/edit"><x-icon name="edit" />Edit</a>
+                                <a class="btn btnSmall" href="/reports/grades/{{ $student->id }}"><x-icon name="chart-combined" />Grades</a>
                                 @if (auth()->user()->isAdmin())
-                                <form method="POST" action="/students/{{ $student->id }}" onsubmit="return confirm('Delete this student?')">
+                                <form method="POST" action="/students/{{ $student->id }}" data-confirm="Delete this student? This cannot be undone.">
                                     @csrf
                                     @method('DELETE')
-                                    <button class="btn btnSmall btnDanger">Delete</button>
+                                    <button class="btn btnSmall btnDanger"><x-icon name="trash" />Delete</button>
                                 </form>
                                 @endif
                             </div>

@@ -9,8 +9,8 @@
         <form method="POST" action="/subjects/{{ $subject->id }}">
             @csrf @method('PUT')
             @include('subjects._form')
-            <button class="btn btnPrimary">Save changes</button>
-            <a class="btn" href="/subjects">Cancel</a>
+            <button class="btn btnPrimary"><x-icon name="check" />Save changes</button>
+            <a class="btn" href="/subjects"><x-icon name="x" />Cancel</a>
         </form>
     </section>
 </main>

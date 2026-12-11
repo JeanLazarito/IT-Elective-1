@@ -31,8 +31,8 @@
         <p>General weighted average: <strong>{{ $gpa ? number_format($gpa, 2) : 'Not available' }}</strong></p>
 
         <div class="noPrint">
-            <button type="button" class="btn btnPrimary" onclick="window.print()">Print</button>
-            <a class="btn" href="/reports">Back</a>
+            <button type="button" class="btn btnPrimary" onclick="window.print()"><x-icon name="printer" />Print</button>
+            <a class="btn" href="/reports"><x-icon name="x" />Back</a>
         </div>
     </section>
 </main>

@@ -21,7 +21,7 @@ class EnrollmentController extends Controller
         return view('enrollments.index', [
             'enrollments' => $query->paginate(10)->withQueryString(),
             'students' => Student::where('status', 'Enrolled')->orderBy('full_name')->get(),
-            'subjects' => Subject::orderBy('code')->get(),
+            'subjects' => Subject::with('course')->orderBy('code')->get(),
         ]);
     }
 

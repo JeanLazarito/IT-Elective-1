@@ -20,8 +20,8 @@
                     @endforeach
                 </select>
             </div>
-            <button class="btn">Search</button>
-            <a class="btn" href="/grades">Clear</a>
+            <button class="btn"><x-icon name="search" />Search</button>
+            <a class="btn" href="/grades"><x-icon name="x" />Clear</a>
         </form>
 
         @if ($enrollments->isEmpty())
@@ -40,7 +40,7 @@
                             <form class="inlineForm" method="POST" action="/grades/{{ $e->id }}">
                                 @csrf @method('PUT')
                                 <input class="gradeInput" type="number" name="grade" step="0.25" min="1" max="5" value="{{ $e->grade }}">
-                                <button class="btn btnSmall">Save</button>
+                                <button class="btn btnSmall"><x-icon name="check" />Save</button>
                             </form>
                         </td>
                         <td>{{ $e->remarks }}</td>

@@ -22,9 +22,9 @@
                     @endforeach
                 </select>
             </div>
-            <button class="btn">Generate</button>
-            <a id="exportCsv" class="btn" href="/reports/students.csv?{{ http_build_query(request()->only('course_id', 'status')) }}">Export CSV</a>
-            <button type="button" id="printReport" class="btn" onclick="window.print()">Print</button>
+            <button class="btn"><x-icon name="file-sparkle" />Generate</button>
+            <a id="exportCsv" class="btn" href="/reports/students.csv?{{ http_build_query(request()->only('course_id', 'status')) }}"><x-icon name="file-csv" />Export CSV</a>
+            <button type="button" id="printReport" class="btn" onclick="window.print()"><x-icon name="printer" />Print</button>
         </form>
 
         <p class="muted">Total: {{ $students->count() }} student(s) · Generated {{ now()->format('M j, Y g:i A') }}</p>
@@ -44,7 +44,7 @@
                         <td>{{ $s->year }}</td>
                         <td>{{ $s->section }}</td>
                         <td>{{ $s->status }}</td>
-                        <td class="noPrint"><a href="/reports/grades/{{ $s->id }}">Open</a></td>
+                        <td class="noPrint"><a class="btn btnSmall" href="/reports/grades/{{ $s->id }}"><x-icon name="chart-combined" />Open</a></td>
                     </tr>
                     @endforeach
                 </tbody>

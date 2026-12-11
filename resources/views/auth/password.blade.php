@@ -17,7 +17,7 @@
             <label>Confirm new password
                 <input type="password" name="password_confirmation" required>
             </label>
-            <button class="btn btnPrimary">Save password</button>
+            <button class="btn btnPrimary"><x-icon name="check" />Save password</button>
         </form>
     </section>
 </main>

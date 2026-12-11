@@ -8,15 +8,19 @@ use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
+    // Accounts are listed in three groups: admins, staff and students, each with its own pages
     public function index(Request $request)
     {
-        $query = User::orderBy('name');
-
-        if ($request->filled('q')) {
-            $query->where(fn ($w) => $w->where('name', 'like', "%{$request->q}%")->orWhere('email', 'like', "%{$request->q}%"));
+        $groups = [];
+        foreach (['admin' => 'Admins', 'staff' => 'Staff', 'student' => 'Students'] as $role => $label) {
+            $query = User::where('role', $role)->orderBy('name');
+            if ($request->filled('q')) {
+                $query->where(fn ($w) => $w->where('name', 'like', "%{$request->q}%")->orWhere('email', 'like', "%{$request->q}%"));
+            }
+            $groups[$role] = ['label' => $label, 'users' => $query->paginate(10, ['*'], "{$role}_page")->withQueryString()];
         }
 
-        return view('users.index', ['users' => $query->paginate(10)->withQueryString()]);
+        return view('users.index', compact('groups'));
     }
 
     public function store(Request $request)

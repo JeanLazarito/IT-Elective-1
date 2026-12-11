@@ -18,17 +18,20 @@ class DatabaseSeeder extends Seeder
         User::create(['name' => 'Registrar Staff', 'email' => 'staff@sims.test', 'password' => 'password', 'role' => 'staff']);
         $studentUser = User::create(['name' => 'Juan Dela Cruz', 'email' => 'student@sims.test', 'password' => 'password', 'role' => 'student']);
 
-        $bsit = Course::create(['code' => 'BSIT', 'name' => 'BS Information Technology']);
-        $bscs = Course::create(['code' => 'BSCS', 'name' => 'BS Computer Science']);
-        Course::create(['code' => 'BSBA', 'name' => 'BS Business Administration']);
+        // BSIT is created first so it gets id 1
+        foreach (Course::CHOICES as $code => $name) {
+            Course::create(['code' => $code, 'name' => $name]);
+        }
+        $bsit = Course::where('code', 'BSIT')->first();
+        $bscrim = Course::where('code', 'BSCrim')->first();
 
         $web = Subject::create(['code' => 'IT101', 'title' => 'Web Programming', 'units' => 3, 'course_id' => $bsit->id]);
         $db = Subject::create(['code' => 'IT102', 'title' => 'Database Management', 'units' => 3, 'course_id' => $bsit->id]);
-        Subject::create(['code' => 'CS101', 'title' => 'Data Structures', 'units' => 3, 'course_id' => $bscs->id]);
+        Subject::create(['code' => 'CRIM101', 'title' => 'Introduction to Criminology', 'units' => 3, 'course_id' => $bscrim->id]);
 
         $juan = Student::create(['student_id' => '2024001', 'full_name' => 'Juan Dela Cruz', 'course_id' => $bsit->id,
             'year' => 2, 'section' => 'A', 'status' => 'Enrolled', 'user_id' => $studentUser->id]);
-        Student::create(['student_id' => '2024002', 'full_name' => 'Maria Santos', 'course_id' => $bscs->id,
+        Student::create(['student_id' => '2024002', 'full_name' => 'Maria Santos', 'course_id' => $bscrim->id,
             'year' => 3, 'section' => 'B', 'status' => 'Enrolled']);
         Student::create(['student_id' => '2024003', 'full_name' => 'Pedro Reyes', 'course_id' => $bsit->id,
             'year' => 4, 'section' => 'A', 'status' => 'Graduated']);

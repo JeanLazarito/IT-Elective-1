@@ -11,7 +11,7 @@
         <form method="POST" action="/subjects">
             @csrf
             @include('subjects._form', ['subject' => null])
-            <button class="btn btnPrimary">Save subject</button>
+            <button class="btn btnPrimary"><x-icon name="check" />Save subject</button>
         </form>
     </section>
 
@@ -26,8 +26,8 @@
                     @endforeach
                 </select>
             </div>
-            <button class="btn">Search</button>
-            <a class="btn" href="/subjects">Clear</a>
+            <button class="btn"><x-icon name="search" />Search</button>
+            <a class="btn" href="/subjects"><x-icon name="x" />Clear</a>
         </form>
 
         @if ($subjects->isEmpty())
@@ -45,11 +45,11 @@
                         <td>{{ $subject->course->code ?? 'Any' }}</td>
                         <td>
                             <div class="rowActions">
-                                <a class="btn btnSmall" href="/subjects/{{ $subject->id }}/edit">Edit</a>
+                                <a class="btn btnSmall" href="/subjects/{{ $subject->id }}/edit"><x-icon name="edit" />Edit</a>
                                 @if (auth()->user()->isAdmin())
-                                <form method="POST" action="/subjects/{{ $subject->id }}" onsubmit="return confirm('Delete this subject?')">
+                                <form method="POST" action="/subjects/{{ $subject->id }}" data-confirm="Delete this subject? This cannot be undone.">
                                     @csrf @method('DELETE')
-                                    <button class="btn btnSmall btnDanger">Delete</button>
+                                    <button class="btn btnSmall btnDanger"><x-icon name="trash" />Delete</button>
                                 </form>
                                 @endif
                             </div>
