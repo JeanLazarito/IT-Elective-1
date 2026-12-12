@@ -20,8 +20,9 @@
                     @endforeach
                 </select>
             </div>
-            <button class="btn"><x-icon name="search" />Search</button>
-            <a class="btn" href="/grades"><x-icon name="x" />Clear</a>
+            <button class="btn"><x-icon name="search" /><span class="btnText">Search</span></button>
+            <a class="btn" href="/grades"><x-icon name="x" /><span class="btnText">Clear</span></a>
+            @include('partials.sort_buttons')
         </form>
 
         @if ($enrollments->isEmpty())

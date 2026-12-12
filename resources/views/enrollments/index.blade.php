@@ -6,23 +6,27 @@
 <main class="appShell">
     <header class="pageHead">
         <h1>Enrollment</h1>
-        <p class="muted">Pick a student and a term, tick the subjects, then enroll.</p>
+        <p class="muted">Search for a student, choose the term, tick the subjects, then enroll.</p>
     </header>
 
+    @php $picked = $students->firstWhere('id', old('student_id')); @endphp
     <section class="panel">
         <h2>Enroll a student</h2>
-        <form method="POST" action="/enrollments">
+        <form method="POST" action="/enrollments" id="enrollForm">
             @csrf
             <div class="enrollLayout">
                 <div>
                     <fieldset class="step">
                         <legend><b>1</b>Student</legend>
-                        <select name="student_id" aria-label="Student" required>
-                            <option value="">Choose a student…</option>
+                        <input type="search" id="studentSearch" list="studentOptions" autocomplete="off"
+                               placeholder="Type a student ID or name" aria-label="Student"
+                               value="{{ $picked ? $picked->student_id.' – '.$picked->full_name : '' }}" required>
+                        <datalist id="studentOptions">
                             @foreach ($students as $s)
-                            <option value="{{ $s->id }}" @selected(old('student_id') == $s->id)>{{ $s->student_id }} – {{ $s->full_name }}</option>
+                            <option value="{{ $s->student_id }} – {{ $s->full_name }}" data-id="{{ $s->id }}"></option>
                             @endforeach
-                        </select>
+                        </datalist>
+                        <input type="hidden" name="student_id" id="studentId" value="{{ old('student_id') }}">
                     </fieldset>
 
                     <fieldset class="step">
@@ -33,8 +37,9 @@
                             </label>
                             <label>Semester
                                 <select name="semester" required>
+                                    <option value="" disabled hidden @selected(old('semester', '') === '')>Choose a semester…</option>
                                     @foreach (['1st', '2nd', 'Summer'] as $sem)
-                                    <option @selected(old('semester') == $sem)>{{ $sem }}</option>
+                                    <option value="{{ $sem }}" @selected(old('semester') == $sem)>{{ $sem }}</option>
                                     @endforeach
                                 </select>
                             </label>
@@ -47,19 +52,26 @@
                     @if ($subjects->isEmpty())
                     <div class="emptyState">No subjects yet. Add some on the Subjects page.</div>
                     @else
-                    <div class="subjectList">
-                        @foreach ($subjects as $sub)
-                        <label class="subjectPick">
-                            <input type="checkbox" name="subjects[]" value="{{ $sub->id }}" data-units="{{ $sub->units }}" @checked(in_array($sub->id, old('subjects', [])))>
-                            <span><strong>{{ $sub->code }}</strong> {{ $sub->title }}<small>{{ $sub->units }} units{{ $sub->course ? ' · '.$sub->course->code : '' }}</small></span>
-                        </label>
+                    <div class="subjectGroups">
+                        @foreach ($subjects->groupBy(fn ($sub) => $sub->course?->code ?? 'Any') as $code => $group)
+                        <div class="courseGroup">
+                            <p class="courseGroupHead">{{ $code === 'Any' ? 'Any course' : $code.' · '.$group->first()->course->name }}</p>
+                            <div class="subjectList">
+                                @foreach ($group as $sub)
+                                <label class="subjectPick">
+                                    <input type="checkbox" name="subjects[]" value="{{ $sub->id }}" data-units="{{ $sub->units }}" @checked(in_array($sub->id, old('subjects', [])))>
+                                    <span><strong>{{ $sub->code }}</strong> {{ $sub->title }}<small>{{ $sub->units }} units</small></span>
+                                </label>
+                                @endforeach
+                            </div>
+                        </div>
                         @endforeach
                     </div>
                     <p class="unitTotal" id="unitTotal">0 subjects · 0 units selected</p>
                     @endif
                 </fieldset>
             </div>
-            <button class="btn btnPrimary"><x-icon name="check" />Enroll</button>
+            <button class="btn btnPrimary"><x-icon name="check" /><span class="btnText">Enroll</span></button>
         </form>
     </section>
 
@@ -67,15 +79,11 @@
         <h2>Enrollment records</h2>
         <form class="searchForm" method="GET" action="/enrollments">
             <div class="searchInputs">
-                <select name="student_id" aria-label="Student">
-                    <option value="">All students</option>
-                    @foreach ($students as $s)
-                    <option value="{{ $s->id }}" @selected(request('student_id') == $s->id)>{{ $s->full_name }}</option>
-                    @endforeach
-                </select>
+                <input type="search" name="q" value="{{ request('q') }}" placeholder="Search student name or ID" aria-label="Search">
             </div>
-            <button class="btn"><x-icon name="filter" />Filter</button>
-            <a class="btn" href="/enrollments"><x-icon name="x" />Clear</a>
+            <button class="btn"><x-icon name="search" /><span class="btnText">Search</span></button>
+            <a class="btn" href="/enrollments"><x-icon name="x" /><span class="btnText">Clear</span></a>
+            @include('partials.sort_buttons')
         </form>
 
         @if ($enrollments->isEmpty())
@@ -95,7 +103,7 @@
                         <td>
                             <form method="POST" action="/enrollments/{{ $e->id }}" data-confirm="Remove {{ $e->subject->code }} from {{ $e->student->full_name }}?">
                                 @csrf @method('DELETE')
-                                <button class="btn btnSmall btnDanger"><x-icon name="trash" />Remove</button>
+                                <button class="btn btnSmall btnDanger"><x-icon name="trash" /><span class="btnText">Remove</span></button>
                             </form>
                         </td>
                         @endif
@@ -110,7 +118,7 @@
 </main>
 
 <script>
-    // Live count of ticked subjects and their units
+    // Count ticked subjects and units
     function countUnits() {
         const ticked = [...document.querySelectorAll('.subjectPick input:checked')];
         const units = ticked.reduce((sum, box) => sum + Number(box.dataset.units), 0);
@@ -119,5 +127,16 @@
     }
     document.addEventListener('change', countUnits);
     countUnits();
+
+    // The student search fills the hidden student_id only when the text matches a listed student
+    const studentSearch = document.getElementById('studentSearch');
+    const studentId = document.getElementById('studentId');
+    function syncStudent() {
+        const match = [...document.querySelectorAll('#studentOptions option')].find((o) => o.value === studentSearch.value);
+        studentId.value = match ? match.dataset.id : '';
+        studentSearch.setCustomValidity(!studentSearch.value || match ? '' : 'Choose a student from the list.');
+    }
+    studentSearch.addEventListener('input', syncStudent);
+    syncStudent();
 </script>
 @endsection

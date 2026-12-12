@@ -10,6 +10,8 @@ class CourseController extends Controller
 {
     public function index()
     {
+        Course::syncChoices();
+
         return view('courses.index', [
             'courses' => Course::withCount(['students', 'subjects'])->orderBy('code')->paginate(10),
         ]);

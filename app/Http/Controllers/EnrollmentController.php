@@ -12,10 +12,15 @@ class EnrollmentController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Enrollment::with(['student', 'subject'])->latest();
+        $query = Enrollment::with(['student', 'subject'])->latest('id');
 
-        if ($request->filled('student_id')) {
-            $query->where('student_id', $request->student_id);
+        if ($request->filled('q')) {
+            $q = $request->q;
+            $query->whereHas('student', fn ($s) => $s->where(fn ($w) => $w->where('full_name', 'like', "%$q%")->orWhere('student_id', 'like', "%$q%")));
+        }
+        if ($request->sort === 'az' || $request->sort === 'za') {
+            $dir = $request->sort === 'za' ? 'DESC' : 'ASC';
+            $query->reorder()->orderByRaw("(SELECT full_name FROM students WHERE students.id = enrollments.student_id) $dir");
         }
 
         return view('enrollments.index', [

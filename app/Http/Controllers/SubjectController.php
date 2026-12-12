@@ -21,8 +21,8 @@ class SubjectController extends Controller
         }
 
         return view('subjects.index', [
-            'subjects' => $query->orderBy('code')->paginate(10)->withQueryString(),
-            'courses' => Course::orderBy('code')->get(),
+            'subjects' => $query->orderBy('code', $request->sort === 'za' ? 'desc' : 'asc')->paginate(10)->withQueryString(),
+            'courses' => Course::forDropdown(),
         ]);
     }
 
@@ -35,7 +35,7 @@ class SubjectController extends Controller
 
     public function edit(Subject $subject)
     {
-        return view('subjects.edit', ['subject' => $subject, 'courses' => Course::orderBy('code')->get()]);
+        return view('subjects.edit', ['subject' => $subject, 'courses' => Course::forDropdown()]);
     }
 
     public function update(Request $request, Subject $subject)

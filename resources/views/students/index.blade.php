@@ -25,17 +25,13 @@
                 <select name="status">
                     <option value="">All statuses</option>
                     @foreach (\App\Models\Student::STATUSES as $st)
-                    <option @selected(request('status') == $st)>{{ $st }}</option>
+                    <option value="{{ $st }}" @selected(request('status') == $st)>{{ $st }}</option>
                     @endforeach
                 </select>
             </div>
-            <select name="sort">
-                <option value="">Newest first</option>
-                <option value="az" @selected(request('sort') == 'az')>Name A–Z</option>
-                <option value="za" @selected(request('sort') == 'za')>Name Z–A</option>
-            </select>
-            <button class="btn"><x-icon name="search" />Search</button>
-            <a class="btn" href="/students"><x-icon name="x" />Clear</a>
+            @include('partials.sort_buttons')
+            <button class="btn"><x-icon name="search" /><span class="btnText">Search</span></button>
+            <a class="btn" href="/students"><x-icon name="x" /><span class="btnText">Clear</span></a>
         </form>
 
         @if ($students->isEmpty())

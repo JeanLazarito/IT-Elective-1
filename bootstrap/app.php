@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\CheckRole;
+use App\Http\Middleware\EnsureDatabaseAvailable;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,14 +17,15 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias(['role' => CheckRole::class]);
         // Guests who hit a protected page are sent to /login
         $middleware->redirectGuestsTo('/login');
+        // Check the database before any web page (including /login) is built
+        $middleware->web(prepend: [EnsureDatabaseAvailable::class]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        // Database unreachable (MySQL stopped, wrong .env settings, missing database): show a friendly page
+        // Database unreachable (MySQL stopped, wrong .env settings, missing database): show a friendly page.
+        // Requests are also checked up front by EnsureDatabaseAvailable, so pages that never query the database still show it.
         $exceptions->render(function (Throwable $e) {
-            $pdo = $e instanceof PDOException ? $e : $e->getPrevious();
-            $connectionErrors = [2002, 2006, 1045, 1049]; // refused/gone away, bad login, unknown database
-            if ($pdo instanceof PDOException && in_array((int) ($pdo->errorInfo[1] ?? $pdo->getCode()), $connectionErrors, true)) {
-                return response()->view('errors.database', [], 503);
+            if (EnsureDatabaseAvailable::isConnectionError($e)) {
+                return response()->view('errors.database', [], 503)->header('Cache-Control', 'no-store');
             }
         });
     })->create();

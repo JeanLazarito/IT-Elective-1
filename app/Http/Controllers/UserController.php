@@ -13,7 +13,7 @@ class UserController extends Controller
     {
         $groups = [];
         foreach (['admin' => 'Admins', 'staff' => 'Staff', 'student' => 'Students'] as $role => $label) {
-            $query = User::where('role', $role)->orderBy('name');
+            $query = User::where('role', $role)->orderBy('name', $request->sort === 'za' ? 'desc' : 'asc');
             if ($request->filled('q')) {
                 $query->where(fn ($w) => $w->where('name', 'like', "%{$request->q}%")->orWhere('email', 'like', "%{$request->q}%"));
             }

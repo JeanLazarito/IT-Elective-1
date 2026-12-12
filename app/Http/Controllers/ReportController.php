@@ -49,6 +49,13 @@ class ReportController extends Controller
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
+        if ($request->filled('q')) {
+            $q = $request->q;
+            $query->where(fn ($w) => $w->where('full_name', 'like', "%$q%")->orWhere('student_id', 'like', "%$q%"));
+        }
+        if ($request->sort === 'za') {
+            $query->reorder('full_name', 'desc');
+        }
 
         return $query;
     }

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title') | SIMS</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <script src="{{ asset('js/app.js') }}" defer></script>
 </head>
 <body class="{{ auth()->check() ? 'hasSidebar' : 'guest' }}">
@@ -18,7 +19,7 @@
             ['dashboard', 'Dashboard', 'dashboard'],
             ['enrollments', 'Enrollment', 'clipboard-list'],
             ['students', 'Students', 'graduation-hat'],
-            ['grades', 'Grades', 'chart-combined'],
+            ['grades', 'Grades', 'field-number'],
             ['courses', 'Courses', 'book'],
             ['reports', 'Reports', 'file-analytics'],
             ['subjects', 'Subjects', 'article'],

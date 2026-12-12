@@ -19,6 +19,22 @@ class Course extends Model
         'BSTM' => 'BS Tourism Management',
     ];
 
+    // Makes sure the eight programs exist, so every course dropdown offers them.
+    public static function syncChoices(): void
+    {
+        foreach (self::CHOICES as $code => $name) {
+            self::firstOrCreate(['code' => $code], ['name' => $name]);
+        }
+    }
+
+    // Every course list for a dropdown: the eight programs are added first if missing.
+    public static function forDropdown()
+    {
+        self::syncChoices();
+
+        return self::orderBy('code')->get();
+    }
+
     protected $fillable = ['code', 'name'];
 
     public function students(): HasMany

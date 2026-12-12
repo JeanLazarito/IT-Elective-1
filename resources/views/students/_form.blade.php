@@ -15,7 +15,7 @@
     </label>
     <label class="fieldWide">Course
         <select name="course_id" required>
-            <option value="">Choose a course…</option>
+            <option value="" disabled hidden @selected((string) old('course_id', $student->course_id ?? '') === '')>Choose a course…</option>
             @foreach ($courses as $course)
             <option value="{{ $course->id }}" @selected(old('course_id', $student->course_id ?? '') == $course->id)>{{ $course->code }} – {{ $course->name }}</option>
             @endforeach
@@ -31,7 +31,7 @@
     <label>Status
         <select name="status" required>
             @foreach (\App\Models\Student::STATUSES as $st)
-            <option @selected(old('status', $student->status ?? 'Enrolled') == $st)>{{ $st }}</option>
+            <option value="{{ $st }}" @selected(old('status', $student->status ?? 'Enrolled') == $st)>{{ $st }}</option>
             @endforeach
         </select>
     </label>

@@ -19,10 +19,16 @@
                 <input type="email" name="email" value="{{ old('email') }}" required>
             </label>
             <label>Password (at least 8 characters)
-                <input type="password" name="password" required>
+                <div class="pwWrap">
+                    <input type="password" name="password" required>
+                    <button type="button" class="pwToggle" data-toggle-password aria-label="Show password" aria-pressed="false"><span class="iconShow"><x-icon name="eye" /></span><span class="iconHide"><x-icon name="eye-closed" /></span></button>
+                </div>
             </label>
             <label>Confirm password
-                <input type="password" name="password_confirmation" required>
+                <div class="pwWrap">
+                    <input type="password" name="password_confirmation" required>
+                    <button type="button" class="pwToggle" data-toggle-password aria-label="Show password" aria-pressed="false"><span class="iconShow"><x-icon name="eye" /></span><span class="iconHide"><x-icon name="eye-closed" /></span></button>
+                </div>
             </label>
             <button class="btn btnPrimary btnWide">Create account</button>
         </form>

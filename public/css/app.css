@@ -349,9 +349,9 @@ input[type="file"]::file-selector-button {
 
 /* ---------- Search bar ---------- */
 .searchForm { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
-.searchInputs { display: flex; flex: 1 1 260px; gap: 0.5rem; min-width: 0; }
-.searchInputs input { flex: 1; min-width: 0; margin: 0; }
-.searchInputs select { width: 150px; margin: 0; }
+.searchInputs { display: flex; flex: 1 1 260px; flex-wrap: wrap; gap: 0.5rem; min-width: 0; }
+.searchInputs input { flex: 2 1 180px; min-width: 0; margin: 0; }
+.searchInputs select { flex: 1 1 140px; width: auto; min-width: 0; margin: 0; }
 .searchForm > select { width: auto; margin: 0; }
 
 .inlineForm { display: flex; gap: 0.4rem; align-items: center; }
@@ -513,3 +513,74 @@ input[type="file"]::file-selector-button {
 
 .offlineBar { display: none; }
 .isOffline .offlineBar { display: block; position: fixed; left: 50%; bottom: 1rem; z-index: 40; padding: 0.6rem 1.2rem; font-weight: 700; background: var(--error-bg); border-radius: 999px; box-shadow: var(--shadow-lift); transform: translateX(-50%); }
+
+/* ---------- Search and filter rows: stack on small screens, icon-only buttons ---------- */
+.visuallyHidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 700px) {
+    .searchForm { gap: 0.6rem; }
+    .searchForm .searchInputs { flex: 1 1 100%; flex-direction: column; gap: 0.6rem; }
+    .searchForm .searchInputs input,
+    .searchForm .searchInputs select,
+    .searchForm > select { flex: 1 1 100%; width: 100%; }
+    .searchForm .btnText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .searchForm .btn .icon { margin: 0; }
+    .searchForm > .btn .icon { width: 1.3em; height: 1.3em; }
+}
+
+/* ---------- Sort buttons and no-overlap search rows ---------- */
+.searchForm > .btn { flex: 0 0 auto; }
+.btnActive { background: var(--yellow); }
+.sortBtn .icon { margin-right: 0.35rem; }
+
+/* ---------- Subjects grouped by course (Enrollment) ---------- */
+.subjectGroups { max-height: 380px; overflow-y: auto; padding: 2px; }
+.courseGroup + .courseGroup { margin-top: 0.9rem; }
+.courseGroupHead { margin: 0 0 0.4rem; font-family: var(--font-head); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.subjectGroups .subjectList { max-height: none; overflow: visible; }
+
+/* ---------- Report zones: filters, results and actions, table ---------- */
+.resultsBar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
+.resultsBar p { margin: 0; }
+.resultsActions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+/* ---------- Header text stays clear of the blob ---------- */
+.pageHead > * { max-width: calc(100% - 240px); }
+
+/* ---------- Medium and small screens: toolbars in rows, every button the same square icon ---------- */
+@media (max-width: 1000px) {
+    .searchForm .searchInputs { flex: 1 1 100%; }
+    .searchForm .btn, .resultsActions .btn {
+        flex: 0 0 44px;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        margin: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .searchForm .btn .icon, .resultsActions .btn .icon { width: 1.25rem; height: 1.25rem; margin: 0; }
+    .searchForm .btnText, .resultsActions .btnText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .searchForm .btn.btnPrimary::after { display: none; }
+    .searchForm, .resultsBar { flex-direction: row; }
+    .resultsBar { flex-direction: column; align-items: stretch; }
+    .resultsActions { justify-content: flex-start; }
+    .pageHead > * { max-width: calc(100% - 170px); }
+    .pageHead { padding-right: 1rem; }
+}
+
+/* Password fields with a show/hide eye button */
+.pwWrap { position: relative; }
+.pwWrap input { padding-right: 2.75rem; }
+.pwToggle {
+    position: absolute; right: 0.35rem; top: 50%; transform: translateY(-50%);
+    width: 2rem; height: 2rem; display: grid; place-items: center;
+    background: none; border: 0; border-radius: 6px; padding: 0; cursor: pointer; color: #6b7280;
+}
+.pwToggle:hover, .pwToggle:focus-visible { color: inherit; background: rgba(0,0,0,0.06); }
+.pwToggle .iconShow { display: inline-flex; }
+.pwToggle .iconHide { display: none; }
+.pwToggle[aria-pressed="true"] .iconShow { display: none; }
+.pwToggle[aria-pressed="true"] .iconHide { display: inline-flex; }
+.pwToggle .icon { width: 20px; height: 20px; }

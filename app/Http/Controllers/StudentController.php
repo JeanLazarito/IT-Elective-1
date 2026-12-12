@@ -38,7 +38,7 @@ class StudentController extends Controller
 
         return view('students.index', [
             'students' => $query->paginate(10)->withQueryString(),
-            'courses' => Course::orderBy('code')->get(),
+            'courses' => Course::forDropdown(),
         ]);
     }
 
@@ -59,7 +59,7 @@ class StudentController extends Controller
     {
         return view('students.edit', [
             'student' => $student,
-            'courses' => Course::orderBy('code')->get(),
+            'courses' => Course::forDropdown(),
         ]);
     }
 
