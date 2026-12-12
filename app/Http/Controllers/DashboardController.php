@@ -3,13 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\Student;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        if (auth()->user()->isStudent()) {
+        /** @var \App\Models\User $user */
+        $user = $request->user();
+
+        if ($user->isStudent()) {
             return redirect('/my-records');
         }
 
