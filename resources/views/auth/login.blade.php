@@ -5,8 +5,8 @@
 @section('content')
 <main class="authPage">
     <section class="panel authBox">
-        <h1>Student Information Management System</h1>
-        <p class="muted">Log in to continue.</p>
+            <h1>Student Information Management System</h1>
+            <p class="muted">Log in to continue.</p>
         <form method="POST" action="/login">
             @csrf
             <label>Email
