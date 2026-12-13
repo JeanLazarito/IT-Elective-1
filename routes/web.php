@@ -48,6 +48,11 @@ Route::middleware('auth')->group(function () {
 
     // Admin only: deleting records and managing user accounts
     Route::middleware('role:admin')->group(function () {
+        Route::post('/students/bulk-delete', [StudentController::class, 'bulkDestroy']);
+        Route::post('/courses/bulk-delete', [CourseController::class, 'bulkDestroy']);
+        Route::post('/subjects/bulk-delete', [SubjectController::class, 'bulkDestroy']);
+        Route::post('/enrollments/bulk-delete', [EnrollmentController::class, 'bulkDestroy']);
+        Route::post('/users/bulk-delete', [UserController::class, 'bulkDestroy']);
         Route::delete('/students/{student}', [StudentController::class, 'destroy']);
         Route::delete('/courses/{course}', [CourseController::class, 'destroy']);
         Route::delete('/subjects/{subject}', [SubjectController::class, 'destroy']);

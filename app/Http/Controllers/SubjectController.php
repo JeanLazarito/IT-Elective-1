@@ -20,8 +20,15 @@ class SubjectController extends Controller
             $query->where('course_id', $request->course_id);
         }
 
+        $this->applySort($query, $request, [
+            'code' => 'code',
+            'title' => 'title',
+            'units' => 'units',
+            'course' => '(SELECT code FROM courses WHERE courses.id = subjects.course_id)',
+        ], 'code');
+
         return view('subjects.index', [
-            'subjects' => $query->orderBy('code', $request->sort === 'za' ? 'desc' : 'asc')->paginate(10)->withQueryString(),
+            'subjects' => $query->paginate(10)->withQueryString(),
             'courses' => Course::forDropdown(),
         ]);
     }
@@ -58,7 +65,16 @@ class SubjectController extends Controller
             'code' => ['required', 'string', 'max:15', Rule::unique('subjects', 'code')->ignore($subject?->id)],
             'title' => 'required|string|max:120',
             'units' => 'required|integer|between:1,6',
-            'course_id' => 'nullable|exists:courses,id',
+            'course_id' => 'required|exists:courses,id',
         ];
+    }
+
+    /** Delete every ticked subject (admin). */
+    public function bulkDestroy(Request $request)
+    {
+        $ids = array_values(array_filter((array) $request->input('ids', []), 'is_numeric'));
+        $count = Subject::whereIn('id', $ids)->delete();
+
+        return back()->with('success', $count.' subject(s) deleted.');
     }
 }

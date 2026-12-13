@@ -49,14 +49,19 @@ class ReportController extends Controller
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
+        if ($request->filled('ids')) {
+            $query->whereIn('id', array_filter((array) $request->input('ids'), 'is_numeric'));
+        }
         if ($request->filled('q')) {
             $q = $request->q;
             $query->where(fn ($w) => $w->where('full_name', 'like', "%$q%")->orWhere('student_id', 'like', "%$q%"));
         }
-        if ($request->sort === 'za') {
-            $query->reorder('full_name', 'desc');
-        }
-
-        return $query;
+        return $this->applySort($query, $request, [
+            'student_id' => 'student_id',
+            'name' => 'full_name',
+            'course' => '(SELECT code FROM courses WHERE courses.id = students.course_id)',
+            'year' => 'year',
+            'status' => 'status',
+        ], 'name');
     }
 }

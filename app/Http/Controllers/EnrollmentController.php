@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Student;
 use App\Models\Subject;
@@ -18,15 +19,17 @@ class EnrollmentController extends Controller
             $q = $request->q;
             $query->whereHas('student', fn ($s) => $s->where(fn ($w) => $w->where('full_name', 'like', "%$q%")->orWhere('student_id', 'like', "%$q%")));
         }
-        if ($request->sort === 'az' || $request->sort === 'za') {
-            $dir = $request->sort === 'za' ? 'DESC' : 'ASC';
-            $query->reorder()->orderByRaw("(SELECT full_name FROM students WHERE students.id = enrollments.student_id) $dir");
-        }
+        $this->applySort($query, $request, [
+            'student' => '(SELECT full_name FROM students WHERE students.id = enrollments.student_id)',
+            'subject' => '(SELECT code FROM subjects WHERE subjects.id = enrollments.subject_id)',
+            'school_year' => 'school_year',
+        ]);
 
         return view('enrollments.index', [
             'enrollments' => $query->paginate(10)->withQueryString(),
-            'students' => Student::where('status', 'Enrolled')->orderBy('full_name')->get(),
+            'students' => Student::with('course')->where('status', 'Enrolled')->orderBy('full_name')->get(),
             'subjects' => Subject::with('course')->orderBy('code')->get(),
+            'courses' => Course::forDropdown(),
         ]);
     }
 
@@ -66,5 +69,14 @@ class EnrollmentController extends Controller
         $enrollment->delete();
 
         return redirect('/enrollments')->with('success', 'Enrollment removed.');
+    }
+
+    /** Remove every ticked enrollment (admin). */
+    public function bulkDestroy(Request $request)
+    {
+        $ids = array_values(array_filter((array) $request->input('ids', []), 'is_numeric'));
+        $count = Enrollment::whereIn('id', $ids)->delete();
+
+        return back()->with('success', $count.' enrollment(s) removed.');
     }
 }

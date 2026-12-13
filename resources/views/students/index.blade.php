@@ -19,63 +19,70 @@
     </section>
 
     <section class="panel">
-        <form id="searchForm" class="searchForm" method="GET" action="/students">
-            <div class="searchInputs">
-                <input type="search" name="q" value="{{ request('q') }}" placeholder="Search ID, name or course">
-                <select name="status">
-                    <option value="">All statuses</option>
-                    @foreach (\App\Models\Student::STATUSES as $st)
-                    <option value="{{ $st }}" @selected(request('status') == $st)>{{ $st }}</option>
-                    @endforeach
-                </select>
-            </div>
-            @include('partials.sort_buttons')
-            <button class="btn"><x-icon name="search" /><span class="btnText">Search</span></button>
-            <a class="btn" href="/students"><x-icon name="x" /><span class="btnText">Clear</span></a>
+        <form id="searchForm" class="searchForm" method="GET" action="/students" data-autosubmit>
+            @include('partials.search_bar', ['placeholder' => 'Search ID, name or course'])
+            <select name="status" aria-label="Status">
+                <option value="">All statuses</option>
+                @foreach (\App\Models\Student::STATUSES as $st)
+                <option value="{{ $st }}" @selected(request('status') == $st)>{{ $st }}</option>
+                @endforeach
+            </select>
         </form>
 
         @if ($students->isEmpty())
         <div class="emptyState">No students found. Add one above to get started.</div>
         @else
+                @if (auth()->user()->isAdmin())
+        <form method="POST" action="/students/bulk-delete" class="bulkBar" data-bulk data-confirm="Delete the selected students? This cannot be undone." hidden>
+            @csrf
+            <span class="bulkCount" aria-live="polite"></span>
+            <button class="btn btnDanger bulkDelete"><x-icon name="trash" />Delete selected</button>
+        </form>
+        @endif
         <div class="tableWrap">
             <table class="dataTable">
                 <thead>
                     <tr>
-                        <th>Photo</th>
-                        <th>Student ID</th>
-                        <th>Full name</th>
-                        <th>Course</th>
-                        <th>Year</th>
-                        <th>Section</th>
-                        <th>Status</th>
-                        <th>Added</th>
+                        <th class="colCheck"><x-row-check /></th>
+                        <th class="colNum">#</th>
+                        <x-sort-th key="student_id">Student ID</x-sort-th>
+                        <x-sort-th key="name">Full name</x-sort-th>
+                        <x-sort-th key="course">Course</x-sort-th>
+                        <x-sort-th key="year">Year &amp; section</x-sort-th>
+                        <x-sort-th key="status">Status</x-sort-th>
+                        <x-sort-th key="joined">Joined</x-sort-th>
                         <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($students as $student)
                     <tr>
-                        <td>
-                            @if ($student->photo)
-                            <img class="avatar" src="{{ asset('storage/'.$student->photo) }}" alt="Photo of {{ $student->full_name }}">
-                            @endif
-                        </td>
+                        <td class="colCheck"><x-row-check :value="$student->id" :label="'Select '.$student->full_name" /></td>
+                        <td class="colNum">{{ $students->firstItem() + $loop->index }}</td>
                         <td>{{ $student->student_id }}</td>
-                        <td>{{ $student->full_name }}</td>
+                        <td>
+                            <span class="nameCell">
+                                @if ($student->photo)
+                                <img class="avatar" src="{{ asset('storage/'.$student->photo) }}" alt="Photo of {{ $student->full_name }}">
+                                @else
+                                <span class="avatar avatarBlank" aria-hidden="true">{{ mb_substr($student->first_name ?: $student->full_name, 0, 1) }}</span>
+                                @endif
+                                <span class="studentName">{{ $student->full_name }}</span>
+                            </span>
+                        </td>
                         <td title="{{ $student->course->name }}">{{ $student->course->code }}</td>
-                        <td>Year {{ $student->year }}</td>
-                        <td>{{ $student->section }}</td>
+                        <td class="nowrap">{{ $student->year }}-{{ $student->section }}</td>
                         <td><span class="badge badge{{ str_replace(' ', '', $student->status) }}">{{ $student->status }}</span></td>
-                        <td>{{ $student->created_at->format('M j, Y') }}</td>
+                        <td class="nowrap">{{ $student->created_at->format('M. d, Y') }}</td>
                         <td>
                             <div class="rowActions">
-                                <a class="btn btnSmall" href="/students/{{ $student->id }}/edit"><x-icon name="edit" />Edit</a>
-                                <a class="btn btnSmall" href="/reports/grades/{{ $student->id }}"><x-icon name="chart-combined" />Grades</a>
+                                <a class="btn btnSmall btnIcon btnEdit" href="/students/{{ $student->id }}/edit" title="Edit" aria-label="Edit"><x-icon name="edit" /><span class="btnText">Edit</span></a>
+                                <a class="btn btnSmall btnIcon btnView" href="/reports/grades/{{ $student->id }}?from=students" title="Grades" aria-label="Grades"><x-icon name="chart-combined" /><span class="btnText">Grades</span></a>
                                 @if (auth()->user()->isAdmin())
                                 <form method="POST" action="/students/{{ $student->id }}" data-confirm="Delete this student? This cannot be undone.">
                                     @csrf
                                     @method('DELETE')
-                                    <button class="btn btnSmall btnDanger"><x-icon name="trash" />Delete</button>
+                                    <button class="btn btnSmall btnDanger btnIcon" title="Delete" aria-label="Delete"><x-icon name="trash" /><span class="btnText">Delete</span></button>
                                 </form>
                                 @endif
                             </div>

@@ -16,13 +16,14 @@
     $main = $me->isStudent()
         ? [['my-records', 'My records', 'file-analytics']]
         : [
+            // in the order a student is enrolled: add the student, check the course and subjects, enroll, grade, report
             ['dashboard', 'Dashboard', 'dashboard'],
-            ['enrollments', 'Enrollment', 'clipboard-list'],
             ['students', 'Students', 'graduation-hat'],
-            ['grades', 'Grades', 'field-number'],
             ['courses', 'Courses', 'book'],
-            ['reports', 'Reports', 'file-analytics'],
             ['subjects', 'Subjects', 'article'],
+            ['enrollments', 'Enrollment', 'clipboard-list'],
+            ['grades', 'Grades', 'field-number'],
+            ['reports', 'Reports', 'file-analytics'],
         ];
     $account = array_filter([
         $me->isAdmin() ? ['users', 'Users', 'users'] : null,

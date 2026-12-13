@@ -27,6 +27,11 @@
     box-sizing: border-box;
 }
 
+/* Anything with the hidden attribute stays hidden, even if a rule below gives it a display value */
+[hidden] {
+    display: none !important;
+}
+
 body {
     margin: 0;
     min-height: 100vh;
@@ -259,7 +264,7 @@ a:hover {
 
 /* ---------- Layout ---------- */
 .appShell {
-    width: min(100% - 2rem, 1100px);
+    width: min(100% - 2rem, 1200px);
     margin: 0 auto;
     padding: 1.5rem 0 3rem;
 }
@@ -295,12 +300,6 @@ a:hover {
     background: var(--card);
     border-radius: 28px;
     box-shadow: var(--shadow);
-    transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
-}
-
-.panel:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-lift);
 }
 
 /* ---------- Login / register ---------- */
@@ -392,16 +391,6 @@ a:hover {
     transition: transform 0.5s var(--ease), border-radius 0.5s var(--ease);
 }
 
-.stat:hover {
-    transform: translateY(-6px) rotate(-1deg);
-    box-shadow: var(--shadow-lift);
-}
-
-.stat:hover::after {
-    transform: translate(-6px, -4px) rotate(-14deg) scale(1.15);
-    border-radius: 46% 54% 44% 56% / 58% 42% 58% 42%;
-}
-
 .statValue {
     position: relative;
     font-family: var(--font-head);
@@ -429,11 +418,6 @@ a:hover {
     border-bottom: 1px solid var(--line);
     border-radius: 12px;
     transition: transform 0.2s var(--ease), background 0.2s;
-}
-
-.listLine:hover {
-    background: #fff6d8;
-    transform: translateX(6px);
 }
 
 /* ---------- Buttons ---------- */
@@ -703,8 +687,10 @@ input[type="file"]::file-selector-button {
 
 .rowActions {
     display: flex;
+    flex-wrap: nowrap;
     gap: 0.4rem;
     align-items: center;
+    white-space: nowrap;
 }
 
 .avatar {
@@ -718,11 +704,6 @@ input[type="file"]::file-selector-button {
     transition: transform 0.3s var(--ease);
 }
 
-.avatar:hover {
-    transform: scale(1.7) rotate(-4deg);
-    z-index: 5;
-}
-
 /* Chips */
 .badge {
     display: inline-block;
@@ -733,10 +714,6 @@ input[type="file"]::file-selector-button {
     background: var(--line);
     border-radius: 999px;
     transition: transform 0.2s var(--ease);
-}
-
-.badge:hover {
-    transform: scale(1.1) rotate(-2deg);
 }
 
 .badgeEnrolled {
@@ -916,8 +893,15 @@ input[type="file"]::file-selector-button {
 .enrollLayout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    grid-template-rows: auto auto 1fr;
     gap: 0 1.5rem;
 }
+
+/* Wide: student and term on the left, subjects on the right, Enroll and the summary at the bottom left */
+.enrollStudent { grid-column: 1; grid-row: 1; }
+.enrollTerm { grid-column: 1; grid-row: 2; }
+.enrollSubjects { grid-column: 2; grid-row: 1 / span 3; }
+.enrollSubmit { grid-column: 1; grid-row: 3; align-self: end; }
 
 .step {
     margin: 0 0 1rem;
@@ -948,6 +932,7 @@ input[type="file"]::file-selector-button {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
     gap: 0.5rem;
+    margin-top: 0.9rem;
     max-height: 320px;
     overflow-y: auto;
     padding: 2px;
@@ -992,9 +977,16 @@ input[type="file"]::file-selector-button {
     font-weight: 600;
 }
 
+/* Small windows: one column, in reading order, with Enroll and the summary last */
 @media (max-width: 860px) {
     .enrollLayout {
         grid-template-columns: 1fr;
+        grid-template-rows: none;
+    }
+    .enrollStudent, .enrollTerm, .enrollSubjects, .enrollSubmit {
+        grid-column: auto;
+        grid-row: auto;
+        align-self: auto;
     }
 }
 
@@ -1036,10 +1028,6 @@ input[type="file"]::file-selector-button {
     width: min(100% - 2rem, 400px);
     margin: auto;
     border: 0;
-}
-
-.confirmBox:hover {
-    transform: none;
 }
 
 .confirmBox::backdrop {
@@ -1089,6 +1077,38 @@ input[type="file"]::file-selector-button {
     border-radius: 999px;
     box-shadow: var(--shadow-lift);
     transform: translateX(-50%);
+}
+
+/* Own clear button (x icon) instead of the browser's; hide the native one */
+input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    display: none;
+}
+
+.searchBar {
+    position: relative;
+}
+
+.searchClear {
+    position: absolute;
+    right: 3.4rem;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--line);
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.searchClear .icon {
+    width: 14px;
+    height: 14px;
 }
 
 /* ---------- Search and filter rows: stack on small screens, icon-only buttons ---------- */
@@ -1143,54 +1163,8 @@ input[type="file"]::file-selector-button {
     flex: 0 0 auto;
 }
 
-.btnActive {
-    background: var(--yellow);
-}
-
-.sortBtn .icon {
-    margin-right: 0.35rem;
-}
-
-/* ---------- Subjects grouped by course (Enrollment) ---------- */
-.subjectGroups {
-    max-height: 380px;
-    overflow-y: auto;
-    padding: 2px;
-}
-
-.courseGroup+.courseGroup {
-    margin-top: 0.9rem;
-}
-
-.courseGroupHead {
-    margin: 0 0 0.4rem;
-    font-family: var(--font-head);
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted);
-}
-
-.subjectGroups .subjectList {
-    max-height: none;
-    overflow: visible;
-}
 
 /* ---------- Report zones: filters, results and actions, table ---------- */
-.resultsBar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-bottom: 1rem;
-}
-
-.resultsBar p {
-    margin: 0;
-}
-
 .resultsActions {
     display: flex;
     flex-wrap: wrap;
@@ -1242,18 +1216,8 @@ input[type="file"]::file-selector-button {
         display: none;
     }
 
-    .searchForm,
-    .resultsBar {
+    .searchForm {
         flex-direction: row;
-    }
-
-    .resultsBar {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .resultsActions {
-        justify-content: flex-start;
     }
 
     .pageHead>* {
@@ -1316,4 +1280,999 @@ input[type="file"]::file-selector-button {
 .pwToggle .icon {
     width: 20px;
     height: 20px;
+}
+/* =====================================================================
+   2026-12-13 update: search bar, header sorting, row tick boxes,
+   required-field asterisks, new student fields, enrollment layout
+   ===================================================================== */
+
+/* Things you can't click don't move or react on hover (table rows still highlight) */
+.panel,
+.stat,
+.stat::after,
+.badge,
+.listLine,
+.avatar {
+    transition: none;
+}
+
+/* ---------- Search bar: rounded field with a dark search button joined on the right ---------- */
+.searchBar {
+    display: flex;
+    flex: 1 1 280px;
+    min-width: 0;
+    max-width: 520px;
+}
+
+.searchBar input {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0.6rem 1.1rem;
+    background: var(--white);
+    border: 1.5px solid #a8a29b;
+    border-right: 0;
+    border-radius: 999px 0 0 999px;
+}
+
+.searchBar input:focus {
+    transform: none;
+}
+
+.searchBtn {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 54px;
+    margin: 0;
+    padding: 0;
+    color: #fff;
+    background: #2b2b2b;
+    border: 0;
+    border-radius: 0 999px 999px 0;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.searchBtn:hover {
+    background: var(--ink);
+}
+
+.searchBtn .icon {
+    width: 1.2rem;
+    height: 1.2rem;
+}
+
+/* Filter dropdowns next to the search bar (they apply as soon as a choice is made) */
+.searchForm > select {
+    flex: 0 1 190px;
+    width: auto;
+    min-width: 140px;
+    margin: 0;
+    border-radius: 999px;
+    border-color: #a8a29b;
+}
+
+/* Outlined buttons near the search bar: thinner, duller black outline */
+.searchForm .btn,
+.resultsActions .btn,
+.btnTool {
+    border-width: 1.5px;
+    border-color: #2b2b2b;
+    color: #2b2b2b;
+}
+
+/* ---------- Table headings with a sort icon on the right ---------- */
+.sortHead {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+}
+
+.sortLink {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    color: #b9b2a9;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.sortLink .icon {
+    width: 16px;
+    height: 16px;
+    vertical-align: 0;
+}
+
+.sortLink:hover {
+    color: var(--ink);
+    background: var(--line);
+}
+
+.sortAsc,
+.sortDesc {
+    color: var(--ink);
+}
+
+.sortAsc .sortDown,
+.sortDesc .sortUp {
+    opacity: 0.25;
+}
+
+/* ---------- Row tick boxes (square / check-square icons) and numbering ---------- */
+.dataTable .colCheck {
+    width: 44px;
+    padding-right: 0.25rem;
+}
+
+.dataTable .colNum {
+    width: 48px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.rowCheck {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    margin: 0;
+    color: #8a847c;
+    cursor: pointer;
+}
+
+.rowCheck .icon {
+    width: 22px;
+    height: 22px;
+    vertical-align: 0;
+}
+
+.rowCheck .boxOn {
+    display: none;
+    color: var(--ink);
+}
+
+.rowCheck .boxMixed {
+    display: none;
+    color: var(--ink);
+}
+
+.rowCheck input:checked ~ .boxOff,
+.rowCheck input:indeterminate ~ .boxOff {
+    display: none;
+}
+
+.rowCheck input:checked ~ .boxOn {
+    display: inline-flex;
+}
+
+.rowCheck input:indeterminate ~ .boxMixed {
+    display: inline-flex;
+}
+
+.rowCheck:hover .boxOff {
+    color: var(--ink);
+}
+
+.rowCheck input:focus-visible ~ span {
+    outline: 3px solid var(--blue);
+    outline-offset: 1px;
+    border-radius: 6px;
+}
+
+.rowCheck span {
+    display: inline-flex;
+}
+
+.dataTable tbody tr:has([data-row-check]:checked) td {
+    background: #fff6d8;
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+/* ---------- Required fields ---------- */
+.req {
+    color: #c62839;
+    font-weight: 700;
+}
+
+.reqNote {
+    margin: -0.4rem 0 1rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+/* ---------- Three-column form (student and course forms) ---------- */
+.formGrid3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.formGrid3 .fieldSpan2 {
+    grid-column: span 2;
+}
+
+@media (max-width: 860px) {
+    .formGrid3 {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .formGrid3 {
+        grid-template-columns: 1fr;
+    }
+
+    .formGrid3 .fieldSpan2 {
+        grid-column: auto;
+    }
+}
+
+/* Date field with the calendar icon on the right (clicking it opens the picker) */
+.dateWrap {
+    position: relative;
+    display: block;
+}
+
+.dateWrap input {
+    padding-right: 2.6rem;
+}
+
+.dateWrap input::-webkit-calendar-picker-indicator {
+    opacity: 0;
+    cursor: pointer;
+}
+
+.dateWrap .icon {
+    position: absolute;
+    right: 0.85rem;
+    top: calc(50% + 0.15rem);
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    color: var(--muted);
+    pointer-events: none;
+}
+
+/* Course capacity: plain text, red when full */
+.capacity {
+    font-variant-numeric: tabular-nums;
+}
+
+.capacityFull {
+    color: #c62839;
+    font-weight: 700;
+}
+
+/* ---------- Enrollment: Enroll button, then the unit summary ---------- */
+.enrollSubmit {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin-top: 1rem;
+    padding: 0;
+}
+
+.enrollSubmit .unitTotal {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 400;
+}
+
+/* Hide the browser's own dropdown arrow on the student search (the datalist still lists students) */
+#studentSearch::-webkit-calendar-picker-indicator {
+    display: none;
+}
+
+/* Subject tick boxes: square / check-square icons */
+.subjectPick {
+    position: relative;
+}
+
+.subjectPick .boxOff {
+    flex: 0 0 auto;
+    display: inline-flex;
+    color: var(--ink);
+}
+
+.subjectPick .boxOn {
+    display: none;
+    flex: 0 0 auto;
+    color: var(--ink);
+}
+
+.subjectPick .icon {
+    width: 20px;
+    height: 20px;
+}
+
+.subjectPick input:checked ~ .boxOff {
+    display: none;
+}
+
+.subjectPick input:checked ~ .boxOn {
+    display: inline-flex;
+}
+
+.subjectPick input:focus-visible ~ .boxOff,
+.subjectPick input:focus-visible ~ .boxOn {
+    outline: 3px solid var(--blue);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+.subjectFilter {
+    margin: 0;
+    font-weight: 400;
+}
+
+/* ---------- User accounts: the chosen pill is filled ---------- */
+.roleTabs a.active {
+    color: #fff;
+    background: var(--ink);
+}
+
+.roleTabs a.active:hover {
+    background: var(--ink);
+}
+
+/* ---------- Password page: box in the middle with the SIMS logo above ---------- */
+.centerPage {
+    display: grid;
+    place-items: center;
+    min-height: calc(100vh - 2 * var(--gap));
+    padding: 1rem 0;
+}
+
+.centerBox {
+    width: min(100%, 480px);
+}
+
+.appLogo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 1.25rem;
+    font: 800 1.4rem var(--font-head);
+    letter-spacing: 0.06em;
+}
+
+.appLogo img {
+    width: 64px;
+    height: 64px;
+}
+
+@media print {
+    .colCheck {
+        display: none;
+    }
+}
+
+/* Student photo (or first letter) beside the name, like a contact list */
+.nameCell {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    white-space: nowrap;
+}
+
+.avatar {
+    width: 34px;
+    height: 34px;
+}
+
+.avatarBlank {
+    display: inline-grid;
+    place-items: center;
+    font: 700 0.85rem var(--font-head);
+    background: var(--mint);
+}
+
+.dataTable th,
+.dataTable td {
+    padding: 0.7rem 0.75rem;
+}
+
+/* Icon-only row buttons (Edit, Grades, Delete): the name shows as a tooltip and is read by screen readers */
+.btnIcon {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+}
+
+.btn.btnIcon .icon {
+    margin: 0;
+    width: 1.05rem;
+    height: 1.05rem;
+}
+
+/* ---------- Round 2: buttons by action, responsive text, toolbars, pickers, pagination arrows ---------- */
+/* Create / save = green, Update / edit = amber, Read / view = blue, Delete = red */
+.btn.btnCreate {
+    color: var(--ink);
+    background: #b9e4c9;
+    border-color: var(--ink);
+}
+
+.btn.btnCreate:hover {
+    background: #9fd9b3;
+    color: var(--ink);
+}
+
+.btn.btnEdit {
+    background: #ffc96b;
+    color: var(--ink);
+}
+
+.btn.btnEdit:hover {
+    background: #ffb83d;
+    color: var(--ink);
+}
+
+.btn.btnView {
+    background: var(--blue);
+    color: var(--ink);
+}
+
+.btn.btnView:hover {
+    background: #8cc3ff;
+}
+
+.btn.btnDanger {
+    background: #ff8a96;
+}
+
+.btn.btnDanger:hover {
+    background: #ff6b7a;
+}
+
+/* Row action buttons show their name when there is room (wide screens) */
+.btnIcon .btnText {
+    display: none;
+}
+
+@media (min-width: 1520px) {
+    .btnIcon {
+        width: auto;
+        padding: 0 0.7rem;
+        gap: 0.35rem;
+    }
+
+    .btnIcon .btnText {
+        display: inline;
+        font-size: 0.8rem;
+    }
+}
+
+/* Responsive text: sizes follow the window width */
+body {
+    font-size: clamp(14px, 0.35vw + 12px, 17px);
+}
+
+.dataTable {
+    font-size: clamp(0.8rem, 0.25vw + 0.72rem, 1rem);
+}
+
+.dataTable thead th {
+    font-size: clamp(0.6rem, 0.2vw + 0.55rem, 0.8rem);
+}
+
+h1 {
+    font-size: clamp(1.5rem, 0.9vw + 1.1rem, 2.4rem);
+}
+
+h2 {
+    font-size: clamp(0.85rem, 0.3vw + 0.75rem, 1.05rem);
+}
+
+/* Toolbar: search and filters on one row; pills move below when there is no room */
+.toolbarRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.toolbarRow > .searchForm {
+    flex: 1 1 320px;
+    min-width: 0;
+    margin: 0;
+}
+
+.toolbarRow > .roleTabs {
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.toolbarRow > .resultsActions {
+    margin-left: auto;
+}
+
+.resultsCount {
+    margin: 0 0 0.75rem;
+}
+
+/* Report toolbar: the page's own buttons sit in the toolbar too */
+.toolbarRow > .resultsActions .btn {
+    white-space: nowrap;
+}
+
+/* Dropdown-style text field with the chevron, same as the selects */
+.comboWrap {
+    position: relative;
+    display: block;
+    margin-top: 0.3rem;
+}
+
+.comboWrap input {
+    margin-top: 0;
+    padding-right: 2.4rem;
+}
+
+.comboWrap .icon {
+    position: absolute;
+    right: 0.8rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    color: var(--ink);
+    pointer-events: none;
+}
+
+/* Gender: radio buttons drawn with circle / check-circle icons */
+.radioGroup {
+    min-width: 0;
+    margin: 0 0 1rem;
+    padding: 0;
+    border: 0;
+}
+
+.radioGroup legend {
+    padding: 0;
+    margin-bottom: 0.3rem;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.radioRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    padding-top: 0.35rem;
+}
+
+.radioPick {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.radioPick .boxOff {
+    display: inline-flex;
+    color: var(--ink);
+}
+
+.radioPick .boxOn {
+    display: none;
+    color: var(--ink);
+}
+
+.radioPick .icon {
+    width: 22px;
+    height: 22px;
+}
+
+.radioPick input:checked ~ .boxOff {
+    display: none;
+}
+
+.radioPick input:checked ~ .boxOn {
+    display: inline-flex;
+}
+
+.radioPick input:focus-visible ~ .boxOff,
+.radioPick input:focus-visible ~ .boxOn {
+    outline: 3px solid var(--blue);
+    outline-offset: 2px;
+    border-radius: 50%;
+}
+
+/* Date field: the whole box opens the calendar, the icon sits in the middle */
+.dateWrap {
+    margin-top: 0.3rem;
+}
+
+.dateWrap input {
+    margin-top: 0;
+    cursor: pointer;
+}
+
+.dateWrap .icon {
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+/* Course capacity: plain text, a red pill only when the course is full */
+.capacity {
+    font-weight: 400;
+}
+
+.capacityFull {
+    display: inline-block;
+    padding: 0.05rem 0.65rem;
+    font-weight: 600;
+    color: #8f1d2a;
+    background: #ffd0d7;
+    border-radius: 999px;
+}
+
+/* Pagination: plain chevron arrows, no circle */
+.pagination .page-item:first-child .page-link,
+.pagination .page-item:last-child .page-link {
+    position: relative;
+    font-size: 0;
+    min-width: 0;
+    width: 38px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.pagination .page-item:first-child .page-link:hover,
+.pagination .page-item:last-child .page-link:hover {
+    background: transparent;
+    transform: none;
+}
+
+.pagination .page-item:first-child .page-link::before,
+.pagination .page-item:last-child .page-link::before {
+    content: "";
+    display: block;
+    width: 18px;
+    height: 18px;
+    margin: 0 auto;
+    background: currentColor;
+    -webkit-mask: url("../icons/chevron-down.svg") center / contain no-repeat;
+    mask: url("../icons/chevron-down.svg") center / contain no-repeat;
+}
+
+.pagination .page-item:first-child .page-link::before {
+    transform: rotate(90deg);
+}
+
+.pagination .page-item:last-child .page-link::before {
+    transform: rotate(-90deg);
+}
+
+.pagination .page-item.disabled .page-link {
+    opacity: 0.35;
+}
+
+/* ---------- Round 3 ---------- */
+:root {
+    /* one grey for every unticked box, radio, and placeholder text, close to the field outlines */
+    --placeholder: #8f877d;
+    --boxGrey: #9d968d;
+}
+
+input::placeholder {
+    color: var(--placeholder);
+    opacity: 1;
+}
+
+select.isPlaceholder {
+    color: var(--placeholder);
+}
+
+/* Unticked tick boxes and radio circles use the field grey */
+.rowCheck,
+.subjectPick .boxOff,
+.radioPick .boxOff {
+    color: var(--boxGrey);
+}
+
+.rowCheck:hover .boxOff,
+.subjectPick:hover .boxOff,
+.radioPick:hover .boxOff {
+    color: var(--ink);
+}
+
+/* Table row buttons match the small Open / Save buttons in the grades tables */
+.dataTable .btnSmall,
+.rowActions .btn {
+    height: 28px;
+    padding: 0 0.8rem;
+    font-size: 0.8rem;
+    gap: 0.3rem;
+}
+
+.dataTable .btnIcon,
+.rowActions .btnIcon {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+}
+
+.dataTable .btn .icon,
+.rowActions .btn .icon {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+}
+
+@media (min-width: 1520px) {
+    .rowActions .btnIcon {
+        width: auto;
+        padding: 0 0.7rem;
+    }
+}
+
+/* Colour by action: green = save in tables only, amber = edit, blue = view, red = delete */
+.btn.btnView:hover {
+    background: #8cc3ff;
+}
+
+/* Pagination: the arrow sits in the middle of its button */
+.pagination .page-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+}
+
+.pagination .page-item:first-child .page-link::before,
+.pagination .page-item:last-child .page-link::before {
+    margin: 0;
+}
+
+/* Sort arrows: a little heavier, like Montserrat's bold */
+.sortLink .icon {
+    stroke-width: 2.4;
+}
+
+/* Profile pictures: no shadow */
+.avatar {
+    box-shadow: none;
+}
+
+/* Reports toolbar: one row on wide screens, two rows on tablets, stacked on phones */
+.reportToolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
+    grid-template-areas:
+        "search course status actions"
+        "total total total total";
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.reportToolbar .searchForm {
+    display: contents;
+}
+
+.reportToolbar .searchBar {
+    grid-area: search;
+    min-width: 0;
+    width: 100%;
+    max-width: none;
+}
+
+.reportToolbar select[name="course_id"] {
+    grid-area: course;
+    width: auto;
+    min-width: 150px;
+    margin: 0;
+}
+
+.reportToolbar select[name="status"] {
+    grid-area: status;
+    width: auto;
+    min-width: 150px;
+    margin: 0;
+}
+
+.reportToolbar .resultsCount {
+    grid-area: total;
+    margin: 0;
+}
+
+/* Export CSV and Print share the free space on one line, at most two buttons side by side */
+.reportToolbar .resultsActions {
+    grid-area: actions;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    margin: 0;
+    min-width: 0;
+}
+
+.reportToolbar .resultsActions .btn {
+    flex: 1 1 0;
+    width: auto;
+    height: auto;
+    padding: 0.55rem 1.1rem;
+}
+
+.reportToolbar .resultsActions .btnText {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+}
+
+@media (max-width: 1023px) {
+    .reportToolbar {
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas:
+            "search search"
+            "course status"
+            "total actions";
+    }
+
+    .reportToolbar .resultsActions {
+        justify-content: flex-end;
+    }
+}
+
+@media (max-width: 599px) {
+    .reportToolbar {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "search"
+            "course"
+            "status"
+            "total"
+            "actions";
+    }
+
+    .reportToolbar .resultsActions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .reportToolbar .resultsActions .btn {
+        justify-content: center;
+        width: 100%;
+    }
+}
+
+/* Users pills: smaller and regular weight */
+.roleTabs a {
+    padding: 0.28rem 0.8rem;
+    font-size: 0.8rem;
+    font-weight: 400;
+}
+
+/* Bulk bar: shown above a table when rows are ticked */
+.bulkBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 0 1rem;
+    padding: 0.6rem 0.9rem;
+    background: #f4f1ec;
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+}
+
+.bulkBar .bulkCount {
+    margin-right: auto;
+    font-weight: 600;
+}
+
+/* Printing: rows that are not ticked are left out when some rows are ticked */
+@media print {
+    tr.printHide {
+        display: none;
+    }
+}
+
+/* ---------- Final pass: empty note, responsive fields, buttons ---------- */
+#noSubjects {
+    font-weight: 400;
+}
+
+/* Filter dropdowns share the row with the search and grow with the window */
+.searchForm > select {
+    flex: 1 1 160px;
+    max-width: none;
+    min-width: 0;
+}
+
+/* Buttons beside the search or dropdowns fill whatever space is left */
+.searchForm > .btn,
+.toolbarRow > .btn,
+.resultsActions .btn {
+    flex: 1 1 auto;
+}
+
+/* Button shadows match the panel shadows */
+.btn {
+    box-shadow: var(--shadow);
+}
+
+.btn:hover {
+    box-shadow: var(--shadow-lift);
+}
+
+.btn:active {
+    box-shadow: none;
+}
+
+/* ---------- Search rows: the field grows, the search button is wider than the dropdown beside it ---------- */
+.searchForm .searchBar {
+    flex: 1 1 260px;
+    max-width: none;
+    width: auto;
+}
+
+.searchBtn {
+    flex: 0 0 auto;
+    width: 5.5rem;
+}
+
+/* ---------- Inputs and dropdowns: text and width follow the window ---------- */
+input,
+select {
+    max-width: 100%;
+    min-width: 0;
+    font-size: clamp(0.85rem, 0.8rem + 0.25vw, 1rem);
+}
+
+/* ---------- Dark buttons: solid black ---------- */
+.btnPrimary,
+.searchBtn {
+    background: #000;
+}
+
+.btnPrimary:hover,
+.searchBtn:hover {
+    background: #222;
+}
+
+/* ---------- Pagination arrows sit on a light grey circle ---------- */
+.pagination .page-item:first-child .page-link,
+.pagination .page-item:last-child .page-link {
+    width: 38px;
+    border-radius: 50%;
+    background-color: #ebe6de;
+}
+
+.pagination .page-item:first-child .page-link:hover,
+.pagination .page-item:last-child .page-link:hover {
+    background-color: #ddd6cb;
+}
+
+/* ---------- User filter pills lift on hover like buttons ---------- */
+.roleTabs a {
+    transition: transform 0.2s var(--ease), box-shadow 0.2s, background 0.2s;
+}
+
+.roleTabs a:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+}
+
+/* ---------- Primary buttons: text and width follow the window ---------- */
+.btn,
+.btnPrimary {
+    max-width: 100%;
+    font-size: clamp(0.8rem, 0.74rem + 0.3vw, 0.95rem);
+    white-space: nowrap;
+}
+
+.btnPrimary {
+    min-width: min(9rem, 100%);
+    padding-inline: clamp(0.8rem, 0.6rem + 0.8vw, 1.4rem);
 }

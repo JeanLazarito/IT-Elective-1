@@ -18,7 +18,7 @@
     @else
         <section class="panel">
             <h2>{{ $student->full_name }}</h2>
-            <p class="muted">ID {{ $student->student_id }} · {{ $student->course->code }} · Year {{ $student->year }} · Section {{ $student->section }} · {{ $student->status }}</p>
+            <p class="muted">ID {{ $student->student_id }} | {{ $student->course->code }} | Year {{ $student->year }} | Section {{ $student->section }} | {{ $student->status }}</p>
             <p>General weighted average: <strong>{{ $gpa ? number_format($gpa, 2) : 'Not available yet' }}</strong></p>
             <div class="tableWrap">
                 <table class="dataTable">

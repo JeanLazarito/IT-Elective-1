@@ -10,19 +10,14 @@
     </header>
 
     <section class="panel">
-        <form class="searchForm" method="GET" action="/grades">
-            <div class="searchInputs">
-                <input type="search" name="q" value="{{ request('q') }}" placeholder="Search student name or ID">
-                <select name="subject_id">
-                    <option value="">All subjects</option>
-                    @foreach ($subjects as $sub)
-                    <option value="{{ $sub->id }}" @selected(request('subject_id') == $sub->id)>{{ $sub->code }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <button class="btn"><x-icon name="search" /><span class="btnText">Search</span></button>
-            <a class="btn" href="/grades"><x-icon name="x" /><span class="btnText">Clear</span></a>
-            @include('partials.sort_buttons')
+        <form class="searchForm" method="GET" action="/grades" data-autosubmit>
+            @include('partials.search_bar', ['placeholder' => 'Search student name or ID'])
+            <select name="subject_id" aria-label="Subject">
+                <option value="">All subjects</option>
+                @foreach ($subjects as $sub)
+                <option value="{{ $sub->id }}" @selected(request('subject_id') == $sub->id)>{{ $sub->code }}</option>
+                @endforeach
+            </select>
         </form>
 
         @if ($enrollments->isEmpty())
@@ -30,18 +25,30 @@
         @else
         <div class="tableWrap">
             <table class="dataTable">
-                <thead><tr><th>Student</th><th>Subject</th><th>Term</th><th>Grade</th><th>Remarks</th></tr></thead>
+                <thead>
+                    <tr>
+                        <th class="colCheck"><x-row-check /></th>
+                        <th class="colNum">#</th>
+                        <x-sort-th key="student">Student</x-sort-th>
+                        <x-sort-th key="subject">Subject</x-sort-th>
+                        <th>Term</th>
+                        <x-sort-th key="grade">Grade</x-sort-th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
                 <tbody>
                     @foreach ($enrollments as $e)
                     <tr>
+                        <td class="colCheck"><x-row-check :value="$e->id" :label="'Select '.$e->student->full_name.' '.$e->subject->code" /></td>
+                        <td class="colNum">{{ $enrollments->firstItem() + $loop->index }}</td>
                         <td>{{ $e->student->full_name }}</td>
-                        <td>{{ $e->subject->code }}</td>
-                        <td>{{ $e->school_year }} {{ $e->semester }}</td>
+                        <td>{{ $e->subject->code }} – {{ $e->subject->title }}</td>
+                        <td>{{ $e->school_year }} | {{ $e->semester }}</td>
                         <td>
                             <form class="inlineForm" method="POST" action="/grades/{{ $e->id }}">
                                 @csrf @method('PUT')
                                 <input class="gradeInput" type="number" name="grade" step="0.25" min="1" max="5" value="{{ $e->grade }}">
-                                <button class="btn btnSmall"><x-icon name="check" />Save</button>
+                                <button class="btn btnSmall btnCreate"><x-icon name="check" />Save</button>
                             </form>
                         </td>
                         <td>{{ $e->remarks }}</td>

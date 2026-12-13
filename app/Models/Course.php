@@ -35,7 +35,13 @@ class Course extends Model
         return self::orderBy('code')->get();
     }
 
-    protected $fillable = ['code', 'name'];
+    protected $fillable = ['code', 'name', 'capacity'];
+
+    // True when the course has no seats left (optionally not counting one student who is already in it)
+    public function isFull(?int $exceptStudentId = null): bool
+    {
+        return $this->students()->when($exceptStudentId, fn ($q) => $q->where('id', '!=', $exceptStudentId))->count() >= $this->capacity;
+    }
 
     public function students(): HasMany
     {

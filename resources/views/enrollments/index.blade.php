@@ -15,96 +15,118 @@
         <form method="POST" action="/enrollments" id="enrollForm">
             @csrf
             <div class="enrollLayout">
-                <div>
-                    <fieldset class="step">
-                        <legend><b>1</b>Student</legend>
-                        <input type="search" id="studentSearch" list="studentOptions" autocomplete="off"
-                               placeholder="Type a student ID or name" aria-label="Student"
-                               value="{{ $picked ? $picked->student_id.' – '.$picked->full_name : '' }}" required>
-                        <datalist id="studentOptions">
-                            @foreach ($students as $s)
-                            <option value="{{ $s->student_id }} – {{ $s->full_name }}" data-id="{{ $s->id }}"></option>
-                            @endforeach
-                        </datalist>
-                        <input type="hidden" name="student_id" id="studentId" value="{{ old('student_id') }}">
-                    </fieldset>
+                <fieldset class="step enrollStudent">
+                    <legend><b>1</b>Student <span class="req" aria-hidden="true">*</span></legend>
+                    <input type="text" id="studentSearch" list="studentOptions" autocomplete="off"
+                           placeholder="Type a student ID or name" aria-label="Student"
+                           value="{{ $picked ? $picked->student_id.' – '.$picked->full_name : '' }}" required>
+                    <datalist id="studentOptions">
+                        @foreach ($students as $s)
+                        <option value="{{ $s->student_id }} – {{ $s->full_name }}" data-id="{{ $s->id }}" data-course="{{ $s->course_id }}"></option>
+                        @endforeach
+                    </datalist>
+                    <input type="hidden" name="student_id" id="studentId" value="{{ old('student_id') }}">
+                </fieldset>
 
-                    <fieldset class="step">
-                        <legend><b>2</b>Term</legend>
-                        <div class="formGrid">
-                            <label>School year
-                                <input type="text" name="school_year" value="{{ old('school_year', '2026-2027') }}" pattern="\d{4}-\d{4}" placeholder="2026-2027" required>
-                            </label>
-                            <label>Semester
-                                <select name="semester" required>
-                                    <option value="" disabled hidden @selected(old('semester', '') === '')>Choose a semester…</option>
-                                    @foreach (['1st', '2nd', 'Summer'] as $sem)
-                                    <option value="{{ $sem }}" @selected(old('semester') == $sem)>{{ $sem }}</option>
-                                    @endforeach
-                                </select>
-                            </label>
-                        </div>
-                    </fieldset>
-                </div>
+                <fieldset class="step enrollTerm">
+                    <legend><b>2</b>Term</legend>
+                    <div class="formGrid">
+                        <label>School year <span class="req" aria-hidden="true">*</span>
+                            <input type="text" name="school_year" value="{{ old('school_year', '2026-2027') }}" pattern="\d{4}-\d{4}" placeholder="2026-2027" required>
+                        </label>
+                        <label>Semester <span class="req" aria-hidden="true">*</span>
+                            <select name="semester" required>
+                                <option value="" disabled hidden @selected(old('semester', '') === '')>Choose a semester…</option>
+                                @foreach (['1st', '2nd', 'Summer'] as $sem)
+                                <option value="{{ $sem }}" @selected(old('semester') == $sem)>{{ $sem }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                    </div>
+                </fieldset>
 
-                <fieldset class="step">
-                    <legend><b>3</b>Subjects</legend>
+                <fieldset class="step enrollSubjects">
+                    <legend><b>3</b>Subjects <span class="req" aria-hidden="true">*</span></legend>
                     @if ($subjects->isEmpty())
                     <div class="emptyState">No subjects yet. Add some on the Subjects page.</div>
                     @else
-                    <div class="subjectGroups">
-                        @foreach ($subjects->groupBy(fn ($sub) => $sub->course?->code ?? 'Any') as $code => $group)
-                        <div class="courseGroup">
-                            <p class="courseGroupHead">{{ $code === 'Any' ? 'Any course' : $code.' · '.$group->first()->course->name }}</p>
-                            <div class="subjectList">
-                                @foreach ($group as $sub)
-                                <label class="subjectPick">
-                                    <input type="checkbox" name="subjects[]" value="{{ $sub->id }}" data-units="{{ $sub->units }}" @checked(in_array($sub->id, old('subjects', [])))>
-                                    <span><strong>{{ $sub->code }}</strong> {{ $sub->title }}<small>{{ $sub->units }} units</small></span>
-                                </label>
-                                @endforeach
-                            </div>
-                        </div>
+                    <label class="subjectFilter">
+                        <select id="subjectFilter" aria-label="Show subjects for">
+                            <option value="" data-placeholder hidden>Show subjects for</option>
+                            <option value="all">All courses</option>
+                            @foreach ($courses as $c)
+                            <option value="{{ $c->id }}">{{ $c->code }} – {{ $c->name }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <div class="subjectList">
+                        @foreach ($subjects as $sub)
+                        <label class="subjectPick" data-course="{{ $sub->course_id }}">
+                            <input class="visuallyHidden" type="checkbox" name="subjects[]" value="{{ $sub->id }}" data-units="{{ $sub->units }}" @checked(in_array($sub->id, old('subjects', [])))>
+                            <span class="boxOff"><x-icon name="square" /></span><span class="boxOn"><x-icon name="check-square" /></span>
+                            <span><strong>{{ $sub->code }}</strong> {{ $sub->title }}<small>{{ $sub->units }} units · {{ $sub->course?->code ?? 'No course' }}</small></span>
+                        </label>
                         @endforeach
                     </div>
-                    <p class="unitTotal" id="unitTotal">0 subjects · 0 units selected</p>
+                    <div class="emptyState" id="noSubjects" hidden>No subjects for this course yet.</div>
                     @endif
                 </fieldset>
+
+                {{-- Enroll button and the unit summary sit at the bottom: left column on wide screens, last on small ones --}}
+                <div class="enrollSubmit">
+                    <button class="btn btnPrimary"><x-icon name="check" /><span class="btnText">Enroll</span></button>
+                    <p class="unitTotal" id="unitTotal">0 subject(s) | 0 units selected</p>
+                </div>
             </div>
-            <button class="btn btnPrimary"><x-icon name="check" /><span class="btnText">Enroll</span></button>
         </form>
     </section>
 
     <section class="panel">
         <h2>Enrollment records</h2>
         <form class="searchForm" method="GET" action="/enrollments">
-            <div class="searchInputs">
-                <input type="search" name="q" value="{{ request('q') }}" placeholder="Search student name or ID" aria-label="Search">
-            </div>
-            <button class="btn"><x-icon name="search" /><span class="btnText">Search</span></button>
-            <a class="btn" href="/enrollments"><x-icon name="x" /><span class="btnText">Clear</span></a>
-            @include('partials.sort_buttons')
+            @include('partials.search_bar', ['placeholder' => 'Search student name or ID'])
         </form>
 
         @if ($enrollments->isEmpty())
         <div class="emptyState">No enrollment records found.</div>
         @else
+        @if (auth()->user()->isAdmin())
+        <form method="POST" action="/enrollments/bulk-delete" class="bulkBar" data-bulk data-confirm="Remove the selected enrollments?" hidden>
+            @csrf
+            <span class="bulkCount" aria-live="polite"></span>
+            <button class="btn btnDanger bulkDelete"><x-icon name="trash" />Delete selected</button>
+        </form>
+        @endif
         <div class="tableWrap">
             <table class="dataTable">
-                <thead><tr><th>Student</th><th>Subject</th><th>School year</th><th>Term</th>@if (auth()->user()->isAdmin())<th>Actions</th>@endif</tr></thead>
+                <thead>
+                    <tr>
+                        <th class="colCheck"><x-row-check /></th>
+                        <th class="colNum">#</th>
+                        <x-sort-th key="student">Student</x-sort-th>
+                        <x-sort-th key="subject">Subject</x-sort-th>
+                        <x-sort-th key="school_year">School year</x-sort-th>
+                        <th>Term</th>
+                        @if (auth()->user()->isAdmin())<th>Actions</th>@endif
+                    </tr>
+                </thead>
                 <tbody>
                     @foreach ($enrollments as $e)
                     <tr>
+                        <td class="colCheck"><x-row-check :value="$e->id" :label="'Select '.$e->student->full_name.' '.$e->subject->code" /></td>
+                        <td class="colNum">{{ $enrollments->firstItem() + $loop->index }}</td>
                         <td>{{ $e->student->full_name }}</td>
                         <td>{{ $e->subject->code }} – {{ $e->subject->title }}</td>
                         <td>{{ $e->school_year }}</td>
                         <td>{{ $e->semester }}</td>
                         @if (auth()->user()->isAdmin())
                         <td>
-                            <form method="POST" action="/enrollments/{{ $e->id }}" data-confirm="Remove {{ $e->subject->code }} from {{ $e->student->full_name }}?">
-                                @csrf @method('DELETE')
-                                <button class="btn btnSmall btnDanger"><x-icon name="trash" /><span class="btnText">Remove</span></button>
-                            </form>
+                            <div class="rowActions">
+                                <form method="POST" action="/enrollments/{{ $e->id }}" data-confirm="Remove {{ $e->subject->code }} from {{ $e->student->full_name }}?">
+                                    @csrf @method('DELETE')
+                                    <button class="btn btnSmall btnDanger btnIcon" title="Remove" aria-label="Remove"><x-icon name="trash" /><span class="btnText">Remove</span></button>
+                                </form>
+                            </div>
                         </td>
                         @endif
                     </tr>
@@ -123,20 +145,41 @@
         const ticked = [...document.querySelectorAll('.subjectPick input:checked')];
         const units = ticked.reduce((sum, box) => sum + Number(box.dataset.units), 0);
         const total = document.getElementById('unitTotal');
-        if (total) total.textContent = `${ticked.length} subject(s) · ${units} units selected`;
+        if (total) total.textContent = `${ticked.length} subject(s) | ${units} units selected`;
     }
     document.addEventListener('change', countUnits);
     countUnits();
 
-    // The student search fills the hidden student_id only when the text matches a listed student
+    // "Show subjects for": blank or "All courses" shows every subject; a course shows only its own
+    const subjectFilter = document.getElementById('subjectFilter');
+    function filterSubjects() {
+        if (!subjectFilter) return;
+        const choice = subjectFilter.value;
+        let shown = 0;
+        document.querySelectorAll('.subjectPick').forEach((pick) => {
+            const show = choice === '' || choice === 'all' || pick.dataset.course === choice;
+            pick.hidden = !show;
+            if (show) shown++;
+        });
+        document.getElementById('noSubjects').hidden = shown > 0;
+    }
+    subjectFilter?.addEventListener('change', filterSubjects);
+
+    // The student search fills the hidden student_id only when the text matches a listed student,
+    // and switches the subject list to that student's course
     const studentSearch = document.getElementById('studentSearch');
     const studentId = document.getElementById('studentId');
     function syncStudent() {
         const match = [...document.querySelectorAll('#studentOptions option')].find((o) => o.value === studentSearch.value);
         studentId.value = match ? match.dataset.id : '';
         studentSearch.setCustomValidity(!studentSearch.value || match ? '' : 'Choose a student from the list.');
+        if (match && subjectFilter && subjectFilter.querySelector(`option[value="${match.dataset.course}"]`)) {
+            subjectFilter.value = match.dataset.course;
+            filterSubjects();
+        }
     }
     studentSearch.addEventListener('input', syncStudent);
     syncStudent();
+    filterSubjects();
 </script>
 @endsection

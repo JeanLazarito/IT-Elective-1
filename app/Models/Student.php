@@ -10,7 +10,25 @@ class Student extends Model
 {
     public const STATUSES = ['Enrolled', 'On leave', 'Graduated', 'Dropped'];
 
-    protected $fillable = ['student_id', 'full_name', 'course_id', 'year', 'section', 'status', 'photo', 'user_id'];
+    public const GENDERS = ['Male', 'Female'];
+
+    protected $fillable = ['student_id', 'last_name', 'first_name', 'middle_name', 'full_name', 'gender', 'birth_date',
+        'contact_number', 'email', 'course_id', 'year', 'section', 'status', 'photo', 'user_id'];
+
+    protected function casts(): array
+    {
+        return ['birth_date' => 'date'];
+    }
+
+    // full_name is kept as "Last, First Middle" so lists, searches and reports can use one column.
+    protected static function booted(): void
+    {
+        static::saving(function (Student $student) {
+            if ($student->last_name && $student->first_name) {
+                $student->full_name = trim("{$student->last_name}, {$student->first_name} {$student->middle_name}");
+            }
+        });
+    }
 
     public function course(): BelongsTo
     {

@@ -6,8 +6,8 @@
 <main class="appShell">
     <section class="panel">
         <h2>Grade report</h2>
-        <p><strong>{{ $student->full_name }}</strong> · ID {{ $student->student_id }}<br>
-            {{ $student->course->code }} – {{ $student->course->name }} · Year {{ $student->year }} · Section {{ $student->section }}</p>
+        <p><strong>{{ $student->full_name }}</strong> | ID {{ $student->student_id }}<br>
+            {{ $student->course->code }} – {{ $student->course->name }} | Year {{ $student->year }} | Section {{ $student->section }}</p>
 
         <div class="tableWrap">
             <table class="dataTable">
@@ -32,7 +32,7 @@
 
         <div class="noPrint">
             <button type="button" class="btn btnPrimary" onclick="window.print()"><x-icon name="printer" />Print</button>
-            <a class="btn" href="/reports"><x-icon name="x" />Back</a>
+            <a class="btn" href="{{ request('from') === 'students' ? '/students' : '/reports' }}"><x-icon name="x" />Back</a>
         </div>
     </section>
 </main>

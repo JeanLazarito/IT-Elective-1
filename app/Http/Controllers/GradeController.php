@@ -22,10 +22,11 @@ class GradeController extends Controller
         if ($request->filled('subject_id')) {
             $query->where('subject_id', $request->subject_id);
         }
-        if ($request->sort === 'az' || $request->sort === 'za') {
-            $dir = $request->sort === 'za' ? 'DESC' : 'ASC';
-            $query->reorder()->orderByRaw("(SELECT full_name FROM students WHERE students.id = enrollments.student_id) $dir");
-        }
+        $this->applySort($query, $request, [
+            'student' => '(SELECT full_name FROM students WHERE students.id = enrollments.student_id)',
+            'subject' => '(SELECT code FROM subjects WHERE subjects.id = enrollments.subject_id)',
+            'grade' => 'grade',
+        ]);
 
         return view('grades.index', [
             'enrollments' => $query->paginate(10)->withQueryString(),

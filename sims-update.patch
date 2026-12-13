@@ -1,0 +1,3360 @@
+diff --git a/README.md b/README.md
+index f9166cd..f718d74 100644
+--- a/README.md
++++ b/README.md
+@@ -1,81 +1,102 @@
+-# SIMS (Student Information Management System)
++# SIMS – Student Information Management System
+ 
+-## Setup with MySQL (Laragon + phpMyAdmin)
++SIMS is a Laravel web app for managing students, courses, subjects, enrollments, grades and reports, with
++separate sign-in for admins, staff and students.
+ 
+-1. Start Laragon, then open phpMyAdmin and create an empty database named
+-   `sims` (collation `utf8mb4_unicode_ci`).
+-2. In this folder:
++## What you need
+ 
+-       composer install
+-       copy .env.example .env      (on macOS/Linux: cp .env.example .env)
+-       php artisan key:generate
+-       php artisan migrate:fresh --seed
+-       php artisan serve
++- Windows, macOS or Linux
++- PHP 8.4 or newer, with the usual Laravel extensions (Laragon on Windows includes them)
++- Composer
++- MySQL, for example through Laragon with phpMyAdmin (the database is named `sims`)
+ 
+-The `.env.example` defaults are `DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`,
+-`DB_PORT=3306`, `DB_DATABASE=sims`, `DB_USERNAME=root` and an empty
+-`DB_PASSWORD`, which match a stock Laragon install. Change them in `.env` if
+-your MySQL user has a password.
++## Step 1: Create the database
+ 
+-Demo logins: admin@sims.test, staff@sims.test, student@sims.test (password: `password`).
++1. Start Laragon (or your MySQL server).
++2. Open phpMyAdmin and create an empty database named `sims`, with collation `utf8mb4_unicode_ci`.
+ 
+----
++## Step 2: Install the project
+ 
+-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
++Open a terminal in the project folder, then run:
+ 
+-<p align="center">
+-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
+-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
+-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
+-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+-</p>
++```
++composer install
++copy .env.example .env        (macOS/Linux: cp .env.example .env)
++php artisan key:generate
++```
++
++## Step 3: Check the database settings
+ 
+-## About Laravel
++Open `.env` and check these lines. The defaults match a stock Laragon install:
+ 
+-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
++```
++DB_CONNECTION=mysql
++DB_HOST=127.0.0.1
++DB_PORT=3306
++DB_DATABASE=sims
++DB_USERNAME=root
++DB_PASSWORD=
++```
+ 
+-- [Simple, fast routing engine](https://laravel.com/docs/routing).
+-- [Powerful dependency injection container](https://laravel.com/docs/container).
+-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
+-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
+-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
+-- [Robust background job processing](https://laravel.com/docs/queues).
+-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
++If your MySQL user has a password, enter it on `DB_PASSWORD`.
+ 
+-Laravel is accessible, powerful, and provides tools required for large, robust applications.
++## Step 4: Create the tables and demo data
+ 
+-## Learning Laravel
++```
++php artisan migrate:fresh --seed
++```
+ 
+-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
++This creates every table and adds demo records. Run it again any time you want to reset the data.
+ 
+-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
++## Step 5: Start the app
+ 
+-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
++```
++php artisan serve
++```
+ 
+-## Agentic Development
++Open the address it prints (usually http://127.0.0.1:8000) in your browser.
+ 
+-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
++## Step 6: Sign in
+ 
+-```bash
+-composer require laravel/boost --dev
++| Role    | Email               | Password   |
++|---------|---------------------|------------|
++| Admin   | admin@sims.test     | password   |
++| Staff   | staff@sims.test     | password   |
++| Student | student@sims.test   | password   |
+ 
+-php artisan boost:install
+-```
++Change these passwords before using the app with real data.
+ 
+-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
++## Using the app
+ 
+-## Contributing
++- **Dashboard**: a summary of the records.
++- **Students**: add, edit and delete students. Student IDs are 8 digits. Tick rows to delete several at once.
++- **Courses**: set each course's capacity. A course at capacity can't take more students.
++- **Subjects**: every subject must belong to a course.
++- **Enrollment**: search for a student, choose the school year and semester, tick the subjects, then press Enroll.
++- **Grades**: post grades for each enrollment.
++- **Reports**: filter students, then print them or export them to CSV. If rows are ticked, only those are printed or
++  exported.
++- **Users** (admin only): create admin, staff and student accounts. Staff and admins also need a designation.
++- **Password**: change your own password.
+ 
+-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
++## Running the tests
+ 
+-## Code of Conduct
++With the server running (`php artisan serve`), the PHP tests are:
+ 
+-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
++```
++php artisan test
++```
+ 
+-## Security Vulnerabilities
++## Troubleshooting
+ 
+-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
++| Problem | What to do |
++|---------|------------|
++| "Unknown column 'designation'" when adding a user | The database is behind. Run `php artisan migrate`. |
++| "Access denied for user 'root'" | Check `DB_USERNAME` and `DB_PASSWORD` in `.env`, then run `php artisan config:clear`. |
++| Pages look old or broken after an update | Run `php artisan view:clear` and `php artisan config:clear`, then reload the page. |
++| Student ID rejected | IDs must be exactly 8 digits. |
++| Port 8000 already in use | Run `php artisan serve --port=8001` and open that address. |
+ 
+-## License
++## Credits
+ 
+-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
++Built with [Laravel](https://laravel.com) and MySQL.
+diff --git a/app/Http/Controllers/Controller.php b/app/Http/Controllers/Controller.php
+index 8677cd5..6cf3154 100644
+--- a/app/Http/Controllers/Controller.php
++++ b/app/Http/Controllers/Controller.php
+@@ -2,7 +2,25 @@
+ 
+ namespace App\Http\Controllers;
+ 
++use Illuminate\Http\Request;
++
+ abstract class Controller
+ {
+-    //
++    /**
++     * Sorts a query by the column the user clicked in the table heading (?sort=key&dir=asc|desc).
++     * $columns maps each sortable key to a column name or raw SQL expression; any other key falls back to the default.
++     */
++    protected function applySort($query, Request $request, array $columns, ?string $default = null, string $defaultDir = 'asc')
++    {
++        $key = array_key_exists((string) $request->sort, $columns) ? $request->sort : $default;
++        if ($key === null) {
++            return $query;
++        }
++        $dir = $request->sort === $key ? ($request->dir === 'desc' ? 'desc' : 'asc') : $defaultDir;
++        $column = $columns[$key];
++
++        return str_contains($column, '(')
++            ? $query->reorder()->orderByRaw("$column $dir")
++            : $query->reorder()->orderBy($column, $dir);
++    }
+ }
+diff --git a/app/Http/Controllers/CourseController.php b/app/Http/Controllers/CourseController.php
+index adebbd8..de86699 100644
+--- a/app/Http/Controllers/CourseController.php
++++ b/app/Http/Controllers/CourseController.php
+@@ -8,12 +8,19 @@
+ 
+ class CourseController extends Controller
+ {
+-    public function index()
++    public function index(Request $request)
+     {
+         Course::syncChoices();
+ 
++        $query = Course::withCount(['students', 'subjects']);
++        $this->applySort($query, $request, [
++            'code' => 'code',
++            'name' => 'name',
++            'students' => 'students_count',
++        ], 'code');
++
+         return view('courses.index', [
+-            'courses' => Course::withCount(['students', 'subjects'])->orderBy('code')->paginate(10),
++            'courses' => $query->paginate(10)->withQueryString(),
+         ]);
+     }
+ 
+@@ -51,6 +58,21 @@ private function rules(?Course $course = null): array
+         return [
+             'code' => ['required', Rule::in(array_keys(Course::CHOICES)), Rule::unique('courses', 'code')->ignore($course?->id)],
+             'name' => 'required|string|max:120',
++            // Can't go below the number of students already in the course
++            'capacity' => 'required|integer|min:'.max(1, $course?->students()->count() ?? 0).'|max:1000',
+         ];
+     }
++
++    /** Delete every ticked course that has no students (admin). */
++    public function bulkDestroy(Request $request)
++    {
++        $ids = array_values(array_filter((array) $request->input('ids', []), 'is_numeric'));
++        $courses = Course::whereIn('id', $ids)->withCount('students')->get();
++        $deletable = $courses->where('students_count', 0);
++        Course::whereIn('id', $deletable->pluck('id'))->delete();
++        $skipped = $courses->count() - $deletable->count();
++
++        $message = $deletable->count().' course(s) deleted.'.($skipped ? " {$skipped} skipped because they still have students." : '');
++        return back()->with('success', $message);
++    }
+ }
+diff --git a/app/Http/Controllers/EnrollmentController.php b/app/Http/Controllers/EnrollmentController.php
+index 887dc4c..3075dba 100644
+--- a/app/Http/Controllers/EnrollmentController.php
++++ b/app/Http/Controllers/EnrollmentController.php
+@@ -2,6 +2,7 @@
+ 
+ namespace App\Http\Controllers;
+ 
++use App\Models\Course;
+ use App\Models\Enrollment;
+ use App\Models\Student;
+ use App\Models\Subject;
+@@ -18,15 +19,17 @@ public function index(Request $request)
+             $q = $request->q;
+             $query->whereHas('student', fn ($s) => $s->where(fn ($w) => $w->where('full_name', 'like', "%$q%")->orWhere('student_id', 'like', "%$q%")));
+         }
+-        if ($request->sort === 'az' || $request->sort === 'za') {
+-            $dir = $request->sort === 'za' ? 'DESC' : 'ASC';
+-            $query->reorder()->orderByRaw("(SELECT full_name FROM students WHERE students.id = enrollments.student_id) $dir");
+-        }
++        $this->applySort($query, $request, [
++            'student' => '(SELECT full_name FROM students WHERE students.id = enrollments.student_id)',
++            'subject' => '(SELECT code FROM subjects WHERE subjects.id = enrollments.subject_id)',
++            'school_year' => 'school_year',
++        ]);
+ 
+         return view('enrollments.index', [
+             'enrollments' => $query->paginate(10)->withQueryString(),
+-            'students' => Student::where('status', 'Enrolled')->orderBy('full_name')->get(),
++            'students' => Student::with('course')->where('status', 'Enrolled')->orderBy('full_name')->get(),
+             'subjects' => Subject::with('course')->orderBy('code')->get(),
++            'courses' => Course::forDropdown(),
+         ]);
+     }
+ 
+@@ -67,4 +70,13 @@ public function destroy(Enrollment $enrollment)
+ 
+         return redirect('/enrollments')->with('success', 'Enrollment removed.');
+     }
++
++    /** Remove every ticked enrollment (admin). */
++    public function bulkDestroy(Request $request)
++    {
++        $ids = array_values(array_filter((array) $request->input('ids', []), 'is_numeric'));
++        $count = Enrollment::whereIn('id', $ids)->delete();
++
++        return back()->with('success', $count.' enrollment(s) removed.');
++    }
+ }
+diff --git a/app/Http/Controllers/GradeController.php b/app/Http/Controllers/GradeController.php
+index 2535dd6..099fc6d 100644
+--- a/app/Http/Controllers/GradeController.php
++++ b/app/Http/Controllers/GradeController.php
+@@ -22,10 +22,11 @@ public function index(Request $request)
+         if ($request->filled('subject_id')) {
+             $query->where('subject_id', $request->subject_id);
+         }
+-        if ($request->sort === 'az' || $request->sort === 'za') {
+-            $dir = $request->sort === 'za' ? 'DESC' : 'ASC';
+-            $query->reorder()->orderByRaw("(SELECT full_name FROM students WHERE students.id = enrollments.student_id) $dir");
+-        }
++        $this->applySort($query, $request, [
++            'student' => '(SELECT full_name FROM students WHERE students.id = enrollments.student_id)',
++            'subject' => '(SELECT code FROM subjects WHERE subjects.id = enrollments.subject_id)',
++            'grade' => 'grade',
++        ]);
+ 
+         return view('grades.index', [
+             'enrollments' => $query->paginate(10)->withQueryString(),
+diff --git a/app/Http/Controllers/ReportController.php b/app/Http/Controllers/ReportController.php
+index 42ef5d3..d0143dd 100644
+--- a/app/Http/Controllers/ReportController.php
++++ b/app/Http/Controllers/ReportController.php
+@@ -49,14 +49,19 @@ private function filtered(Request $request)
+         if ($request->filled('status')) {
+             $query->where('status', $request->status);
+         }
++        if ($request->filled('ids')) {
++            $query->whereIn('id', array_filter((array) $request->input('ids'), 'is_numeric'));
++        }
+         if ($request->filled('q')) {
+             $q = $request->q;
+             $query->where(fn ($w) => $w->where('full_name', 'like', "%$q%")->orWhere('student_id', 'like', "%$q%"));
+         }
+-        if ($request->sort === 'za') {
+-            $query->reorder('full_name', 'desc');
+-        }
+-
+-        return $query;
++        return $this->applySort($query, $request, [
++            'student_id' => 'student_id',
++            'name' => 'full_name',
++            'course' => '(SELECT code FROM courses WHERE courses.id = students.course_id)',
++            'year' => 'year',
++            'status' => 'status',
++        ], 'name');
+     }
+ }
+diff --git a/app/Http/Controllers/StudentController.php b/app/Http/Controllers/StudentController.php
+index 11e4798..0587b34 100644
+--- a/app/Http/Controllers/StudentController.php
++++ b/app/Http/Controllers/StudentController.php
+@@ -29,12 +29,16 @@ public function index(Request $request)
+             $query->where('status', $request->status);
+         }
+ 
+-        // Sort
+-        match ($request->sort) {
+-            'az' => $query->orderBy('full_name'),
+-            'za' => $query->orderByDesc('full_name'),
+-            default => $query->orderByDesc('id'),
+-        };
++        // Sort by the column picked in the table heading; newest first by default
++        $query->orderByDesc('id');
++        $this->applySort($query, $request, [
++            'student_id' => 'student_id',
++            'name' => 'full_name',
++            'course' => '(SELECT code FROM courses WHERE courses.id = students.course_id)',
++            'year' => 'year',
++            'status' => 'status',
++            'joined' => 'created_at',
++        ]);
+ 
+         return view('students.index', [
+             'students' => $query->paginate(10)->withQueryString(),
+@@ -44,7 +48,7 @@ public function index(Request $request)
+ 
+     public function store(Request $request)
+     {
+-        $data = $request->validate($this->rules());
++        $data = $request->validate($this->rules(), $this->messages());
+ 
+         if ($request->hasFile('photo')) {
+             $data['photo'] = $request->file('photo')->store('photos', 'public');
+@@ -65,7 +69,7 @@ public function edit(Student $student)
+ 
+     public function update(Request $request, Student $student)
+     {
+-        $data = $request->validate($this->rules($student));
++        $data = $request->validate($this->rules($student), $this->messages());
+ 
+         if ($request->hasFile('photo')) {
+             if ($student->photo) {
+@@ -92,13 +96,52 @@ public function destroy(Student $student)
+     private function rules(?Student $student = null): array
+     {
+         return [
+-            'student_id' => ['required', 'digits_between:1,20', Rule::unique('students', 'student_id')->ignore($student?->id)],
+-            'full_name' => 'required|string|max:100',
+-            'course_id' => 'required|exists:courses,id',
++            'student_id' => ['required', 'digits:8', Rule::unique('students', 'student_id')->ignore($student?->id)],
++            'last_name' => 'required|string|max:50',
++            'first_name' => 'required|string|max:50',
++            'middle_name' => 'nullable|string|max:50',
++            'gender' => ['required', Rule::in(Student::GENDERS)],
++            'birth_date' => 'required|date|before:today|after:1900-01-01',
++            'contact_number' => ['required', 'regex:/^(09|\+639)\d{9}$/'],
++            'email' => ['required', 'email', 'max:100', Rule::unique('students', 'email')->ignore($student?->id)],
++            'course_id' => ['required', 'exists:courses,id', function ($attribute, $value, $fail) use ($student) {
++                $course = Course::find($value);
++                // A student who stays in their current course never counts against the limit
++                if ($course && $student?->course_id != $value && $course->isFull($student?->id)) {
++                    $fail("{$course->code} is full ({$course->capacity} students).");
++                }
++            }],
+             'year' => 'required|integer|between:1,5',
+             'section' => ['required', 'regex:/^[A-Z]$/'],
+             'status' => ['required', Rule::in(Student::STATUSES)],
+             'photo' => 'nullable|image|max:2048',
+         ];
+     }
++
++    private function messages(): array
++    {
++        return [
++            'contact_number.regex' => 'The contact number must look like 09171234567 or +639171234567.',
++            'birth_date.before' => 'The date of birth must be in the past.',
++        ];
++    }
++
++    /** Delete every ticked student (admin). Same photo clean-up as destroy(). */
++    public function bulkDestroy(Request $request)
++    {
++        $students = Student::whereIn('id', $this->ids($request))->get();
++        foreach ($students as $student) {
++            if ($student->photo) {
++                Storage::disk('public')->delete($student->photo);
++            }
++            $student->delete();
++        }
++
++        return back()->with('success', $students->count().' student(s) deleted.');
++    }
++
++    private function ids(Request $request): array
++    {
++        return array_values(array_filter((array) $request->input('ids', []), 'is_numeric'));
++    }
+ }
+diff --git a/app/Http/Controllers/SubjectController.php b/app/Http/Controllers/SubjectController.php
+index d8fe957..afe334a 100644
+--- a/app/Http/Controllers/SubjectController.php
++++ b/app/Http/Controllers/SubjectController.php
+@@ -20,8 +20,15 @@ public function index(Request $request)
+             $query->where('course_id', $request->course_id);
+         }
+ 
++        $this->applySort($query, $request, [
++            'code' => 'code',
++            'title' => 'title',
++            'units' => 'units',
++            'course' => '(SELECT code FROM courses WHERE courses.id = subjects.course_id)',
++        ], 'code');
++
+         return view('subjects.index', [
+-            'subjects' => $query->orderBy('code', $request->sort === 'za' ? 'desc' : 'asc')->paginate(10)->withQueryString(),
++            'subjects' => $query->paginate(10)->withQueryString(),
+             'courses' => Course::forDropdown(),
+         ]);
+     }
+@@ -58,7 +65,16 @@ private function rules(?Subject $subject = null): array
+             'code' => ['required', 'string', 'max:15', Rule::unique('subjects', 'code')->ignore($subject?->id)],
+             'title' => 'required|string|max:120',
+             'units' => 'required|integer|between:1,6',
+-            'course_id' => 'nullable|exists:courses,id',
++            'course_id' => 'required|exists:courses,id',
+         ];
+     }
++
++    /** Delete every ticked subject (admin). */
++    public function bulkDestroy(Request $request)
++    {
++        $ids = array_values(array_filter((array) $request->input('ids', []), 'is_numeric'));
++        $count = Subject::whereIn('id', $ids)->delete();
++
++        return back()->with('success', $count.' subject(s) deleted.');
++    }
+ }
+diff --git a/app/Http/Controllers/UserController.php b/app/Http/Controllers/UserController.php
+index 863e432..6063a0b 100644
+--- a/app/Http/Controllers/UserController.php
++++ b/app/Http/Controllers/UserController.php
+@@ -8,29 +8,40 @@
+ 
+ class UserController extends Controller
+ {
+-    // Accounts are listed in three groups: admins, staff and students, each with its own pages
++    public const GROUPS = ['admin' => 'Admins', 'staff' => 'Staff', 'student' => 'Students'];
++
++    // Accounts are listed in three groups: admins, staff and students, each with its own pages.
++    // ?group=admin|staff|student shows only that group; no group shows all three.
+     public function index(Request $request)
+     {
++        $only = array_key_exists((string) $request->group, self::GROUPS) ? $request->group : null;
++
+         $groups = [];
+-        foreach (['admin' => 'Admins', 'staff' => 'Staff', 'student' => 'Students'] as $role => $label) {
+-            $query = User::where('role', $role)->orderBy('name', $request->sort === 'za' ? 'desc' : 'asc');
++        $counts = [];
++        foreach (self::GROUPS as $role => $label) {
++            $query = User::with('student.course')->where('role', $role);
+             if ($request->filled('q')) {
+                 $query->where(fn ($w) => $w->where('name', 'like', "%{$request->q}%")->orWhere('email', 'like', "%{$request->q}%"));
+             }
++            $counts[$role] = (clone $query)->count();
++            if ($only && $only !== $role) {
++                continue;
++            }
++            $this->applySort($query, $request, [
++                'name' => 'name',
++                'designation' => 'designation',
++                'course' => '(SELECT courses.code FROM students JOIN courses ON courses.id = students.course_id WHERE students.user_id = users.id LIMIT 1)',
++                'joined' => 'created_at',
++            ], 'name');
+             $groups[$role] = ['label' => $label, 'users' => $query->paginate(10, ['*'], "{$role}_page")->withQueryString()];
+         }
+ 
+-        return view('users.index', compact('groups'));
++        return view('users.index', compact('groups', 'counts', 'only'));
+     }
+ 
+     public function store(Request $request)
+     {
+-        User::create($request->validate([
+-            'name' => 'required|string|max:100',
+-            'email' => 'required|email|unique:users,email',
+-            'password' => 'required|min:8',
+-            'role' => ['required', Rule::in(User::ROLES)],
+-        ]));
++        User::create($this->clean($request->validate($this->rules())));
+ 
+         return redirect('/users')->with('success', 'User created.');
+     }
+@@ -42,15 +53,10 @@ public function edit(User $user)
+ 
+     public function update(Request $request, User $user)
+     {
+-        $data = $request->validate([
+-            'name' => 'required|string|max:100',
+-            'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($user->id)],
+-            'password' => 'nullable|min:8', // leave empty to keep the current password
+-            'role' => ['required', Rule::in(User::ROLES)],
+-        ]);
++        $data = $this->clean($request->validate($this->rules($user)));
+ 
+         if (empty($data['password'])) {
+-            unset($data['password']);
++            unset($data['password']); // left empty: keep the current password
+         }
+         $user->update($data);
+ 
+@@ -66,4 +72,35 @@ public function destroy(Request $request, User $user)
+ 
+         return redirect('/users')->with('success', 'User deleted.');
+     }
++
++    private function rules(?User $user = null): array
++    {
++        return [
++            'name' => 'required|string|max:100',
++            'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($user?->id)],
++            'password' => [$user ? 'nullable' : 'required', 'min:8'],
++            'role' => ['required', Rule::in(User::ROLES)],
++            // Job title such as Registrar or Clerk; admins and staff need one, students don't have one
++            'designation' => ['nullable', 'required_unless:role,student', 'string', 'max:60'],
++        ];
++    }
++
++    private function clean(array $data): array
++    {
++        if ($data['role'] === 'student') {
++            $data['designation'] = null;
++        }
++
++        return $data;
++    }
++
++    /** Delete every ticked account except the signed-in admin's own. */
++    public function bulkDestroy(Request $request)
++    {
++        $ids = array_values(array_filter((array) $request->input('ids', []), 'is_numeric'));
++        $ids = array_diff($ids, [$request->user()->id]);
++        $count = User::whereIn('id', $ids)->delete();
++
++        return back()->with('success', $count.' account(s) deleted.');
++    }
+ }
+diff --git a/app/Models/Course.php b/app/Models/Course.php
+index 5e6a286..d64e5c9 100644
+--- a/app/Models/Course.php
++++ b/app/Models/Course.php
+@@ -35,7 +35,13 @@ public static function forDropdown()
+         return self::orderBy('code')->get();
+     }
+ 
+-    protected $fillable = ['code', 'name'];
++    protected $fillable = ['code', 'name', 'capacity'];
++
++    // True when the course has no seats left (optionally not counting one student who is already in it)
++    public function isFull(?int $exceptStudentId = null): bool
++    {
++        return $this->students()->when($exceptStudentId, fn ($q) => $q->where('id', '!=', $exceptStudentId))->count() >= $this->capacity;
++    }
+ 
+     public function students(): HasMany
+     {
+diff --git a/app/Models/Student.php b/app/Models/Student.php
+index 4ad4255..a92c747 100644
+--- a/app/Models/Student.php
++++ b/app/Models/Student.php
+@@ -10,7 +10,25 @@ class Student extends Model
+ {
+     public const STATUSES = ['Enrolled', 'On leave', 'Graduated', 'Dropped'];
+ 
+-    protected $fillable = ['student_id', 'full_name', 'course_id', 'year', 'section', 'status', 'photo', 'user_id'];
++    public const GENDERS = ['Male', 'Female'];
++
++    protected $fillable = ['student_id', 'last_name', 'first_name', 'middle_name', 'full_name', 'gender', 'birth_date',
++        'contact_number', 'email', 'course_id', 'year', 'section', 'status', 'photo', 'user_id'];
++
++    protected function casts(): array
++    {
++        return ['birth_date' => 'date'];
++    }
++
++    // full_name is kept as "Last, First Middle" so lists, searches and reports can use one column.
++    protected static function booted(): void
++    {
++        static::saving(function (Student $student) {
++            if ($student->last_name && $student->first_name) {
++                $student->full_name = trim("{$student->last_name}, {$student->first_name} {$student->middle_name}");
++            }
++        });
++    }
+ 
+     public function course(): BelongsTo
+     {
+diff --git a/app/Models/User.php b/app/Models/User.php
+index 4fc597e..03e21a0 100644
+--- a/app/Models/User.php
++++ b/app/Models/User.php
+@@ -12,7 +12,7 @@ class User extends Authenticatable
+ 
+     public const ROLES = ['admin', 'staff', 'student'];
+ 
+-    protected $fillable = ['name', 'email', 'password', 'role'];
++    protected $fillable = ['name', 'email', 'password', 'role', 'designation'];
+ 
+     protected $hidden = ['password', 'remember_token'];
+ 
+diff --git a/database/migrations/2026_12_13_000000_add_profile_fields.php b/database/migrations/2026_12_13_000000_add_profile_fields.php
+new file mode 100644
+index 0000000..8ebbeb8
+--- /dev/null
++++ b/database/migrations/2026_12_13_000000_add_profile_fields.php
+@@ -0,0 +1,52 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Facades\Schema;
++
++// Separate name parts and contact details for students, a seat limit for courses,
++// and a job title (designation) for admin and staff accounts.
++return new class extends Migration
++{
++    public function up(): void
++    {
++        Schema::table('students', function (Blueprint $table) {
++            $table->string('last_name', 50)->nullable()->after('student_id');
++            $table->string('first_name', 50)->nullable()->after('last_name');
++            $table->string('middle_name', 50)->nullable()->after('first_name');
++            $table->string('gender', 10)->nullable()->after('full_name');
++            $table->date('birth_date')->nullable()->after('gender');
++            $table->string('contact_number', 13)->nullable()->after('birth_date');
++            $table->string('email', 100)->nullable()->unique()->after('contact_number');
++        });
++
++        Schema::table('courses', function (Blueprint $table) {
++            $table->unsignedSmallInteger('capacity')->default(50)->after('name');
++        });
++
++        Schema::table('users', function (Blueprint $table) {
++            $table->string('designation', 60)->nullable()->after('role');
++        });
++
++        // Students added before this change only have a full name: split it so the edit form is filled in.
++        foreach (DB::table('students')->whereNull('last_name')->get(['id', 'full_name']) as $s) {
++            $parts = preg_split('/\s+/', trim($s->full_name));
++            $last = count($parts) > 1 ? array_pop($parts) : '';
++            DB::table('students')->where('id', $s->id)->update([
++                'first_name' => implode(' ', $parts),
++                'last_name' => $last,
++            ]);
++        }
++    }
++
++    public function down(): void
++    {
++        Schema::table('students', function (Blueprint $table) {
++            $table->dropUnique(['email']);
++            $table->dropColumn(['last_name', 'first_name', 'middle_name', 'gender', 'birth_date', 'contact_number', 'email']);
++        });
++        Schema::table('courses', fn (Blueprint $table) => $table->dropColumn('capacity'));
++        Schema::table('users', fn (Blueprint $table) => $table->dropColumn('designation'));
++    }
++};
+diff --git a/database/seeders/DatabaseSeeder.php b/database/seeders/DatabaseSeeder.php
+index ed7b582..4ad556e 100644
+--- a/database/seeders/DatabaseSeeder.php
++++ b/database/seeders/DatabaseSeeder.php
+@@ -14,13 +14,13 @@ class DatabaseSeeder extends Seeder
+     // Demo data only. Change these passwords before publishing the site.
+     public function run(): void
+     {
+-        User::create(['name' => 'System Admin', 'email' => 'admin@sims.test', 'password' => 'password', 'role' => 'admin']);
+-        User::create(['name' => 'Registrar Staff', 'email' => 'staff@sims.test', 'password' => 'password', 'role' => 'staff']);
++        User::create(['name' => 'System Admin', 'email' => 'admin@sims.test', 'password' => 'password', 'role' => 'admin', 'designation' => 'System Administrator']);
++        User::create(['name' => 'Registrar Staff', 'email' => 'staff@sims.test', 'password' => 'password', 'role' => 'staff', 'designation' => 'Registrar']);
+         $studentUser = User::create(['name' => 'Juan Dela Cruz', 'email' => 'student@sims.test', 'password' => 'password', 'role' => 'student']);
+ 
+-        // BSIT is created first so it gets id 1
++        // The migrations already add the eight programs; this only fills in any that are missing
+         foreach (Course::CHOICES as $code => $name) {
+-            Course::create(['code' => $code, 'name' => $name]);
++            Course::firstOrCreate(['code' => $code], ['name' => $name, 'capacity' => 50]);
+         }
+         $bsit = Course::where('code', 'BSIT')->first();
+         $bscrim = Course::where('code', 'BSCrim')->first();
+@@ -29,12 +29,16 @@ public function run(): void
+         $db = Subject::create(['code' => 'IT102', 'title' => 'Database Management', 'units' => 3, 'course_id' => $bsit->id]);
+         Subject::create(['code' => 'CRIM101', 'title' => 'Introduction to Criminology', 'units' => 3, 'course_id' => $bscrim->id]);
+ 
+-        $juan = Student::create(['student_id' => '2024001', 'full_name' => 'Juan Dela Cruz', 'course_id' => $bsit->id,
+-            'year' => 2, 'section' => 'A', 'status' => 'Enrolled', 'user_id' => $studentUser->id]);
+-        Student::create(['student_id' => '2024002', 'full_name' => 'Maria Santos', 'course_id' => $bscrim->id,
+-            'year' => 3, 'section' => 'B', 'status' => 'Enrolled']);
+-        Student::create(['student_id' => '2024003', 'full_name' => 'Pedro Reyes', 'course_id' => $bsit->id,
+-            'year' => 4, 'section' => 'A', 'status' => 'Graduated']);
++        // full_name is filled in from the name parts when a student is saved
++        $juan = Student::create(['student_id' => '20240001', 'last_name' => 'Dela Cruz', 'first_name' => 'Juan', 'middle_name' => 'Santos',
++            'gender' => 'Male', 'birth_date' => '2005-03-14', 'contact_number' => '09171234567', 'email' => 'juan.delacruz@sims.test',
++            'course_id' => $bsit->id, 'year' => 2, 'section' => 'A', 'status' => 'Enrolled', 'user_id' => $studentUser->id]);
++        Student::create(['student_id' => '20240002', 'last_name' => 'Santos', 'first_name' => 'Maria', 'middle_name' => 'Reyes',
++            'gender' => 'Female', 'birth_date' => '2004-07-02', 'contact_number' => '09181234567', 'email' => 'maria.santos@sims.test',
++            'course_id' => $bscrim->id, 'year' => 3, 'section' => 'B', 'status' => 'Enrolled']);
++        Student::create(['student_id' => '20240003', 'last_name' => 'Reyes', 'first_name' => 'Pedro', 'middle_name' => null,
++            'gender' => 'Male', 'birth_date' => '2003-11-23', 'contact_number' => '09191234567', 'email' => 'pedro.reyes@sims.test',
++            'course_id' => $bsit->id, 'year' => 4, 'section' => 'A', 'status' => 'Graduated']);
+ 
+         Enrollment::create(['student_id' => $juan->id, 'subject_id' => $web->id, 'school_year' => '2026-2027', 'semester' => '1st', 'grade' => 1.75]);
+         Enrollment::create(['student_id' => $juan->id, 'subject_id' => $db->id, 'school_year' => '2026-2027', 'semester' => '1st']);
+diff --git a/public/css/app.css b/public/css/app.css
+index c8c36ff..0ce9ea3 100644
+--- a/public/css/app.css
++++ b/public/css/app.css
+@@ -27,6 +27,11 @@ :root {
+     box-sizing: border-box;
+ }
+ 
++/* Anything with the hidden attribute stays hidden, even if a rule below gives it a display value */
++[hidden] {
++    display: none !important;
++}
++
+ body {
+     margin: 0;
+     min-height: 100vh;
+@@ -259,7 +264,7 @@ #logoutBtn:hover {
+ 
+ /* ---------- Layout ---------- */
+ .appShell {
+-    width: min(100% - 2rem, 1100px);
++    width: min(100% - 2rem, 1200px);
+     margin: 0 auto;
+     padding: 1.5rem 0 3rem;
+ }
+@@ -295,12 +300,6 @@ .panel {
+     background: var(--card);
+     border-radius: 28px;
+     box-shadow: var(--shadow);
+-    transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+-}
+-
+-.panel:hover {
+-    transform: translateY(-3px);
+-    box-shadow: var(--shadow-lift);
+ }
+ 
+ /* ---------- Login / register ---------- */
+@@ -392,16 +391,6 @@ .stat::after {
+     transition: transform 0.5s var(--ease), border-radius 0.5s var(--ease);
+ }
+ 
+-.stat:hover {
+-    transform: translateY(-6px) rotate(-1deg);
+-    box-shadow: var(--shadow-lift);
+-}
+-
+-.stat:hover::after {
+-    transform: translate(-6px, -4px) rotate(-14deg) scale(1.15);
+-    border-radius: 46% 54% 44% 56% / 58% 42% 58% 42%;
+-}
+-
+ .statValue {
+     position: relative;
+     font-family: var(--font-head);
+@@ -431,11 +420,6 @@ .listLine {
+     transition: transform 0.2s var(--ease), background 0.2s;
+ }
+ 
+-.listLine:hover {
+-    background: #fff6d8;
+-    transform: translateX(6px);
+-}
+-
+ /* ---------- Buttons ---------- */
+ .btn {
+     display: inline-flex;
+@@ -703,8 +687,10 @@ .dataTable tbody tr:last-child td {
+ 
+ .rowActions {
+     display: flex;
++    flex-wrap: nowrap;
+     gap: 0.4rem;
+     align-items: center;
++    white-space: nowrap;
+ }
+ 
+ .avatar {
+@@ -718,11 +704,6 @@ .avatar {
+     transition: transform 0.3s var(--ease);
+ }
+ 
+-.avatar:hover {
+-    transform: scale(1.7) rotate(-4deg);
+-    z-index: 5;
+-}
+-
+ /* Chips */
+ .badge {
+     display: inline-block;
+@@ -735,10 +716,6 @@ .badge {
+     transition: transform 0.2s var(--ease);
+ }
+ 
+-.badge:hover {
+-    transform: scale(1.1) rotate(-2deg);
+-}
+-
+ .badgeEnrolled {
+     background: var(--blue);
+ }
+@@ -916,9 +893,16 @@ @media print {
+ .enrollLayout {
+     display: grid;
+     grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
++    grid-template-rows: auto auto 1fr;
+     gap: 0 1.5rem;
+ }
+ 
++/* Wide: student and term on the left, subjects on the right, Enroll and the summary at the bottom left */
++.enrollStudent { grid-column: 1; grid-row: 1; }
++.enrollTerm { grid-column: 1; grid-row: 2; }
++.enrollSubjects { grid-column: 2; grid-row: 1 / span 3; }
++.enrollSubmit { grid-column: 1; grid-row: 3; align-self: end; }
++
+ .step {
+     margin: 0 0 1rem;
+     padding: 0;
+@@ -948,6 +932,7 @@ .subjectList {
+     display: grid;
+     grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+     gap: 0.5rem;
++    margin-top: 0.9rem;
+     max-height: 320px;
+     overflow-y: auto;
+     padding: 2px;
+@@ -992,9 +977,16 @@ .unitTotal {
+     font-weight: 600;
+ }
+ 
++/* Small windows: one column, in reading order, with Enroll and the summary last */
+ @media (max-width: 860px) {
+     .enrollLayout {
+         grid-template-columns: 1fr;
++        grid-template-rows: none;
++    }
++    .enrollStudent, .enrollTerm, .enrollSubjects, .enrollSubmit {
++        grid-column: auto;
++        grid-row: auto;
++        align-self: auto;
+     }
+ }
+ 
+@@ -1038,10 +1030,6 @@ .confirmBox {
+     border: 0;
+ }
+ 
+-.confirmBox:hover {
+-    transform: none;
+-}
+-
+ .confirmBox::backdrop {
+     background: rgba(17, 17, 17, 0.35);
+ }
+@@ -1091,6 +1079,38 @@ .isOffline .offlineBar {
+     transform: translateX(-50%);
+ }
+ 
++/* Own clear button (x icon) instead of the browser's; hide the native one */
++input[type="search"]::-webkit-search-cancel-button {
++    -webkit-appearance: none;
++    display: none;
++}
++
++.searchBar {
++    position: relative;
++}
++
++.searchClear {
++    position: absolute;
++    right: 3.4rem;
++    top: 50%;
++    transform: translateY(-50%);
++    display: inline-grid;
++    place-items: center;
++    width: 26px;
++    height: 26px;
++    padding: 0;
++    border: 0;
++    border-radius: 50%;
++    background: var(--line);
++    color: var(--ink);
++    cursor: pointer;
++}
++
++.searchClear .icon {
++    width: 14px;
++    height: 14px;
++}
++
+ /* ---------- Search and filter rows: stack on small screens, icon-only buttons ---------- */
+ .visuallyHidden {
+     position: absolute;
+@@ -1143,54 +1163,8 @@ .searchForm>.btn {
+     flex: 0 0 auto;
+ }
+ 
+-.btnActive {
+-    background: var(--yellow);
+-}
+-
+-.sortBtn .icon {
+-    margin-right: 0.35rem;
+-}
+-
+-/* ---------- Subjects grouped by course (Enrollment) ---------- */
+-.subjectGroups {
+-    max-height: 380px;
+-    overflow-y: auto;
+-    padding: 2px;
+-}
+-
+-.courseGroup+.courseGroup {
+-    margin-top: 0.9rem;
+-}
+-
+-.courseGroupHead {
+-    margin: 0 0 0.4rem;
+-    font-family: var(--font-head);
+-    font-size: 0.72rem;
+-    font-weight: 800;
+-    letter-spacing: 0.08em;
+-    text-transform: uppercase;
+-    color: var(--muted);
+-}
+-
+-.subjectGroups .subjectList {
+-    max-height: none;
+-    overflow: visible;
+-}
+ 
+ /* ---------- Report zones: filters, results and actions, table ---------- */
+-.resultsBar {
+-    display: flex;
+-    align-items: center;
+-    justify-content: space-between;
+-    flex-wrap: wrap;
+-    gap: 0.75rem;
+-    margin-bottom: 1rem;
+-}
+-
+-.resultsBar p {
+-    margin: 0;
+-}
+-
+ .resultsActions {
+     display: flex;
+     flex-wrap: wrap;
+@@ -1242,20 +1216,10 @@ @media (max-width: 1000px) {
+         display: none;
+     }
+ 
+-    .searchForm,
+-    .resultsBar {
++    .searchForm {
+         flex-direction: row;
+     }
+ 
+-    .resultsBar {
+-        flex-direction: column;
+-        align-items: stretch;
+-    }
+-
+-    .resultsActions {
+-        justify-content: flex-start;
+-    }
+-
+     .pageHead>* {
+         max-width: calc(100% - 170px);
+     }
+@@ -1316,4 +1280,999 @@ .pwToggle[aria-pressed="true"] .iconHide {
+ .pwToggle .icon {
+     width: 20px;
+     height: 20px;
+-}
+\ No newline at end of file
++}
++/* =====================================================================
++   2026-12-13 update: search bar, header sorting, row tick boxes,
++   required-field asterisks, new student fields, enrollment layout
++   ===================================================================== */
++
++/* Things you can't click don't move or react on hover (table rows still highlight) */
++.panel,
++.stat,
++.stat::after,
++.badge,
++.listLine,
++.avatar {
++    transition: none;
++}
++
++/* ---------- Search bar: rounded field with a dark search button joined on the right ---------- */
++.searchBar {
++    display: flex;
++    flex: 1 1 280px;
++    min-width: 0;
++    max-width: 520px;
++}
++
++.searchBar input {
++    flex: 1 1 auto;
++    min-width: 0;
++    margin: 0;
++    padding: 0.6rem 1.1rem;
++    background: var(--white);
++    border: 1.5px solid #a8a29b;
++    border-right: 0;
++    border-radius: 999px 0 0 999px;
++}
++
++.searchBar input:focus {
++    transform: none;
++}
++
++.searchBtn {
++    flex: none;
++    display: grid;
++    place-items: center;
++    width: 54px;
++    margin: 0;
++    padding: 0;
++    color: #fff;
++    background: #2b2b2b;
++    border: 0;
++    border-radius: 0 999px 999px 0;
++    cursor: pointer;
++    transition: background 0.2s;
++}
++
++.searchBtn:hover {
++    background: var(--ink);
++}
++
++.searchBtn .icon {
++    width: 1.2rem;
++    height: 1.2rem;
++}
++
++/* Filter dropdowns next to the search bar (they apply as soon as a choice is made) */
++.searchForm > select {
++    flex: 0 1 190px;
++    width: auto;
++    min-width: 140px;
++    margin: 0;
++    border-radius: 999px;
++    border-color: #a8a29b;
++}
++
++/* Outlined buttons near the search bar: thinner, duller black outline */
++.searchForm .btn,
++.resultsActions .btn,
++.btnTool {
++    border-width: 1.5px;
++    border-color: #2b2b2b;
++    color: #2b2b2b;
++}
++
++/* ---------- Table headings with a sort icon on the right ---------- */
++.sortHead {
++    display: inline-flex;
++    align-items: center;
++    gap: 0.2rem;
++}
++
++.sortLink {
++    display: inline-grid;
++    place-items: center;
++    width: 22px;
++    height: 22px;
++    color: #b9b2a9;
++    text-decoration: none;
++    border-radius: 6px;
++}
++
++.sortLink .icon {
++    width: 16px;
++    height: 16px;
++    vertical-align: 0;
++}
++
++.sortLink:hover {
++    color: var(--ink);
++    background: var(--line);
++}
++
++.sortAsc,
++.sortDesc {
++    color: var(--ink);
++}
++
++.sortAsc .sortDown,
++.sortDesc .sortUp {
++    opacity: 0.25;
++}
++
++/* ---------- Row tick boxes (square / check-square icons) and numbering ---------- */
++.dataTable .colCheck {
++    width: 44px;
++    padding-right: 0.25rem;
++}
++
++.dataTable .colNum {
++    width: 48px;
++    color: var(--muted);
++    font-variant-numeric: tabular-nums;
++}
++
++.rowCheck {
++    display: inline-grid;
++    place-items: center;
++    width: 26px;
++    height: 26px;
++    margin: 0;
++    color: #8a847c;
++    cursor: pointer;
++}
++
++.rowCheck .icon {
++    width: 22px;
++    height: 22px;
++    vertical-align: 0;
++}
++
++.rowCheck .boxOn {
++    display: none;
++    color: var(--ink);
++}
++
++.rowCheck .boxMixed {
++    display: none;
++    color: var(--ink);
++}
++
++.rowCheck input:checked ~ .boxOff,
++.rowCheck input:indeterminate ~ .boxOff {
++    display: none;
++}
++
++.rowCheck input:checked ~ .boxOn {
++    display: inline-flex;
++}
++
++.rowCheck input:indeterminate ~ .boxMixed {
++    display: inline-flex;
++}
++
++.rowCheck:hover .boxOff {
++    color: var(--ink);
++}
++
++.rowCheck input:focus-visible ~ span {
++    outline: 3px solid var(--blue);
++    outline-offset: 1px;
++    border-radius: 6px;
++}
++
++.rowCheck span {
++    display: inline-flex;
++}
++
++.dataTable tbody tr:has([data-row-check]:checked) td {
++    background: #fff6d8;
++}
++
++.nowrap {
++    white-space: nowrap;
++}
++
++/* ---------- Required fields ---------- */
++.req {
++    color: #c62839;
++    font-weight: 700;
++}
++
++.reqNote {
++    margin: -0.4rem 0 1rem;
++    font-size: 0.8rem;
++    color: var(--muted);
++}
++
++/* ---------- Three-column form (student and course forms) ---------- */
++.formGrid3 {
++    grid-template-columns: repeat(3, minmax(0, 1fr));
++}
++
++.formGrid3 .fieldSpan2 {
++    grid-column: span 2;
++}
++
++@media (max-width: 860px) {
++    .formGrid3 {
++        grid-template-columns: 1fr 1fr;
++    }
++}
++
++@media (max-width: 700px) {
++    .formGrid3 {
++        grid-template-columns: 1fr;
++    }
++
++    .formGrid3 .fieldSpan2 {
++        grid-column: auto;
++    }
++}
++
++/* Date field with the calendar icon on the right (clicking it opens the picker) */
++.dateWrap {
++    position: relative;
++    display: block;
++}
++
++.dateWrap input {
++    padding-right: 2.6rem;
++}
++
++.dateWrap input::-webkit-calendar-picker-indicator {
++    opacity: 0;
++    cursor: pointer;
++}
++
++.dateWrap .icon {
++    position: absolute;
++    right: 0.85rem;
++    top: calc(50% + 0.15rem);
++    transform: translateY(-50%);
++    width: 20px;
++    height: 20px;
++    color: var(--muted);
++    pointer-events: none;
++}
++
++/* Course capacity: plain text, red when full */
++.capacity {
++    font-variant-numeric: tabular-nums;
++}
++
++.capacityFull {
++    color: #c62839;
++    font-weight: 700;
++}
++
++/* ---------- Enrollment: Enroll button, then the unit summary ---------- */
++.enrollSubmit {
++    display: flex;
++    align-items: center;
++    flex-wrap: wrap;
++    gap: 0.75rem 1rem;
++    margin-top: 1rem;
++    padding: 0;
++}
++
++.enrollSubmit .unitTotal {
++    margin: 0;
++    font-size: 0.85rem;
++    font-weight: 400;
++}
++
++/* Hide the browser's own dropdown arrow on the student search (the datalist still lists students) */
++#studentSearch::-webkit-calendar-picker-indicator {
++    display: none;
++}
++
++/* Subject tick boxes: square / check-square icons */
++.subjectPick {
++    position: relative;
++}
++
++.subjectPick .boxOff {
++    flex: 0 0 auto;
++    display: inline-flex;
++    color: var(--ink);
++}
++
++.subjectPick .boxOn {
++    display: none;
++    flex: 0 0 auto;
++    color: var(--ink);
++}
++
++.subjectPick .icon {
++    width: 20px;
++    height: 20px;
++}
++
++.subjectPick input:checked ~ .boxOff {
++    display: none;
++}
++
++.subjectPick input:checked ~ .boxOn {
++    display: inline-flex;
++}
++
++.subjectPick input:focus-visible ~ .boxOff,
++.subjectPick input:focus-visible ~ .boxOn {
++    outline: 3px solid var(--blue);
++    outline-offset: 2px;
++    border-radius: 6px;
++}
++
++.subjectFilter {
++    margin: 0;
++    font-weight: 400;
++}
++
++/* ---------- User accounts: the chosen pill is filled ---------- */
++.roleTabs a.active {
++    color: #fff;
++    background: var(--ink);
++}
++
++.roleTabs a.active:hover {
++    background: var(--ink);
++}
++
++/* ---------- Password page: box in the middle with the SIMS logo above ---------- */
++.centerPage {
++    display: grid;
++    place-items: center;
++    min-height: calc(100vh - 2 * var(--gap));
++    padding: 1rem 0;
++}
++
++.centerBox {
++    width: min(100%, 480px);
++}
++
++.appLogo {
++    display: flex;
++    flex-direction: column;
++    align-items: center;
++    gap: 0.35rem;
++    margin-bottom: 1.25rem;
++    font: 800 1.4rem var(--font-head);
++    letter-spacing: 0.06em;
++}
++
++.appLogo img {
++    width: 64px;
++    height: 64px;
++}
++
++@media print {
++    .colCheck {
++        display: none;
++    }
++}
++
++/* Student photo (or first letter) beside the name, like a contact list */
++.nameCell {
++    display: inline-flex;
++    align-items: center;
++    gap: 0.6rem;
++    white-space: nowrap;
++}
++
++.avatar {
++    width: 34px;
++    height: 34px;
++}
++
++.avatarBlank {
++    display: inline-grid;
++    place-items: center;
++    font: 700 0.85rem var(--font-head);
++    background: var(--mint);
++}
++
++.dataTable th,
++.dataTable td {
++    padding: 0.7rem 0.75rem;
++}
++
++/* Icon-only row buttons (Edit, Grades, Delete): the name shows as a tooltip and is read by screen readers */
++.btnIcon {
++    width: 34px;
++    height: 34px;
++    padding: 0;
++}
++
++.btn.btnIcon .icon {
++    margin: 0;
++    width: 1.05rem;
++    height: 1.05rem;
++}
++
++/* ---------- Round 2: buttons by action, responsive text, toolbars, pickers, pagination arrows ---------- */
++/* Create / save = green, Update / edit = amber, Read / view = blue, Delete = red */
++.btn.btnCreate {
++    color: var(--ink);
++    background: #b9e4c9;
++    border-color: var(--ink);
++}
++
++.btn.btnCreate:hover {
++    background: #9fd9b3;
++    color: var(--ink);
++}
++
++.btn.btnEdit {
++    background: #ffc96b;
++    color: var(--ink);
++}
++
++.btn.btnEdit:hover {
++    background: #ffb83d;
++    color: var(--ink);
++}
++
++.btn.btnView {
++    background: var(--blue);
++    color: var(--ink);
++}
++
++.btn.btnView:hover {
++    background: #8cc3ff;
++}
++
++.btn.btnDanger {
++    background: #ff8a96;
++}
++
++.btn.btnDanger:hover {
++    background: #ff6b7a;
++}
++
++/* Row action buttons show their name when there is room (wide screens) */
++.btnIcon .btnText {
++    display: none;
++}
++
++@media (min-width: 1520px) {
++    .btnIcon {
++        width: auto;
++        padding: 0 0.7rem;
++        gap: 0.35rem;
++    }
++
++    .btnIcon .btnText {
++        display: inline;
++        font-size: 0.8rem;
++    }
++}
++
++/* Responsive text: sizes follow the window width */
++body {
++    font-size: clamp(14px, 0.35vw + 12px, 17px);
++}
++
++.dataTable {
++    font-size: clamp(0.8rem, 0.25vw + 0.72rem, 1rem);
++}
++
++.dataTable thead th {
++    font-size: clamp(0.6rem, 0.2vw + 0.55rem, 0.8rem);
++}
++
++h1 {
++    font-size: clamp(1.5rem, 0.9vw + 1.1rem, 2.4rem);
++}
++
++h2 {
++    font-size: clamp(0.85rem, 0.3vw + 0.75rem, 1.05rem);
++}
++
++/* Toolbar: search and filters on one row; pills move below when there is no room */
++.toolbarRow {
++    display: flex;
++    flex-wrap: wrap;
++    align-items: center;
++    gap: 0.75rem;
++    margin-bottom: 1.25rem;
++}
++
++.toolbarRow > .searchForm {
++    flex: 1 1 320px;
++    min-width: 0;
++    margin: 0;
++}
++
++.toolbarRow > .roleTabs {
++    flex: 0 0 auto;
++    margin: 0;
++}
++
++.toolbarRow > .resultsActions {
++    margin-left: auto;
++}
++
++.resultsCount {
++    margin: 0 0 0.75rem;
++}
++
++/* Report toolbar: the page's own buttons sit in the toolbar too */
++.toolbarRow > .resultsActions .btn {
++    white-space: nowrap;
++}
++
++/* Dropdown-style text field with the chevron, same as the selects */
++.comboWrap {
++    position: relative;
++    display: block;
++    margin-top: 0.3rem;
++}
++
++.comboWrap input {
++    margin-top: 0;
++    padding-right: 2.4rem;
++}
++
++.comboWrap .icon {
++    position: absolute;
++    right: 0.8rem;
++    top: 50%;
++    transform: translateY(-50%);
++    width: 18px;
++    height: 18px;
++    color: var(--ink);
++    pointer-events: none;
++}
++
++/* Gender: radio buttons drawn with circle / check-circle icons */
++.radioGroup {
++    min-width: 0;
++    margin: 0 0 1rem;
++    padding: 0;
++    border: 0;
++}
++
++.radioGroup legend {
++    padding: 0;
++    margin-bottom: 0.3rem;
++    font-weight: 600;
++    font-size: 0.85rem;
++}
++
++.radioRow {
++    display: flex;
++    flex-wrap: wrap;
++    gap: 1.25rem;
++    padding-top: 0.35rem;
++}
++
++.radioPick {
++    display: inline-flex;
++    align-items: center;
++    gap: 0.45rem;
++    margin: 0;
++    font-weight: 500;
++    cursor: pointer;
++}
++
++.radioPick .boxOff {
++    display: inline-flex;
++    color: var(--ink);
++}
++
++.radioPick .boxOn {
++    display: none;
++    color: var(--ink);
++}
++
++.radioPick .icon {
++    width: 22px;
++    height: 22px;
++}
++
++.radioPick input:checked ~ .boxOff {
++    display: none;
++}
++
++.radioPick input:checked ~ .boxOn {
++    display: inline-flex;
++}
++
++.radioPick input:focus-visible ~ .boxOff,
++.radioPick input:focus-visible ~ .boxOn {
++    outline: 3px solid var(--blue);
++    outline-offset: 2px;
++    border-radius: 50%;
++}
++
++/* Date field: the whole box opens the calendar, the icon sits in the middle */
++.dateWrap {
++    margin-top: 0.3rem;
++}
++
++.dateWrap input {
++    margin-top: 0;
++    cursor: pointer;
++}
++
++.dateWrap .icon {
++    top: 50%;
++    transform: translateY(-50%);
++}
++
++/* Course capacity: plain text, a red pill only when the course is full */
++.capacity {
++    font-weight: 400;
++}
++
++.capacityFull {
++    display: inline-block;
++    padding: 0.05rem 0.65rem;
++    font-weight: 600;
++    color: #8f1d2a;
++    background: #ffd0d7;
++    border-radius: 999px;
++}
++
++/* Pagination: plain chevron arrows, no circle */
++.pagination .page-item:first-child .page-link,
++.pagination .page-item:last-child .page-link {
++    position: relative;
++    font-size: 0;
++    min-width: 0;
++    width: 38px;
++    border: 0;
++    background: transparent;
++    box-shadow: none;
++}
++
++.pagination .page-item:first-child .page-link:hover,
++.pagination .page-item:last-child .page-link:hover {
++    background: transparent;
++    transform: none;
++}
++
++.pagination .page-item:first-child .page-link::before,
++.pagination .page-item:last-child .page-link::before {
++    content: "";
++    display: block;
++    width: 18px;
++    height: 18px;
++    margin: 0 auto;
++    background: currentColor;
++    -webkit-mask: url("../icons/chevron-down.svg") center / contain no-repeat;
++    mask: url("../icons/chevron-down.svg") center / contain no-repeat;
++}
++
++.pagination .page-item:first-child .page-link::before {
++    transform: rotate(90deg);
++}
++
++.pagination .page-item:last-child .page-link::before {
++    transform: rotate(-90deg);
++}
++
++.pagination .page-item.disabled .page-link {
++    opacity: 0.35;
++}
++
++/* ---------- Round 3 ---------- */
++:root {
++    /* one grey for every unticked box, radio, and placeholder text, close to the field outlines */
++    --placeholder: #8f877d;
++    --boxGrey: #9d968d;
++}
++
++input::placeholder {
++    color: var(--placeholder);
++    opacity: 1;
++}
++
++select.isPlaceholder {
++    color: var(--placeholder);
++}
++
++/* Unticked tick boxes and radio circles use the field grey */
++.rowCheck,
++.subjectPick .boxOff,
++.radioPick .boxOff {
++    color: var(--boxGrey);
++}
++
++.rowCheck:hover .boxOff,
++.subjectPick:hover .boxOff,
++.radioPick:hover .boxOff {
++    color: var(--ink);
++}
++
++/* Table row buttons match the small Open / Save buttons in the grades tables */
++.dataTable .btnSmall,
++.rowActions .btn {
++    height: 28px;
++    padding: 0 0.8rem;
++    font-size: 0.8rem;
++    gap: 0.3rem;
++}
++
++.dataTable .btnIcon,
++.rowActions .btnIcon {
++    width: 28px;
++    height: 28px;
++    padding: 0;
++}
++
++.dataTable .btn .icon,
++.rowActions .btn .icon {
++    width: 15px;
++    height: 15px;
++    margin: 0;
++}
++
++@media (min-width: 1520px) {
++    .rowActions .btnIcon {
++        width: auto;
++        padding: 0 0.7rem;
++    }
++}
++
++/* Colour by action: green = save in tables only, amber = edit, blue = view, red = delete */
++.btn.btnView:hover {
++    background: #8cc3ff;
++}
++
++/* Pagination: the arrow sits in the middle of its button */
++.pagination .page-link {
++    display: inline-flex;
++    align-items: center;
++    justify-content: center;
++    height: 38px;
++}
++
++.pagination .page-item:first-child .page-link::before,
++.pagination .page-item:last-child .page-link::before {
++    margin: 0;
++}
++
++/* Sort arrows: a little heavier, like Montserrat's bold */
++.sortLink .icon {
++    stroke-width: 2.4;
++}
++
++/* Profile pictures: no shadow */
++.avatar {
++    box-shadow: none;
++}
++
++/* Reports toolbar: one row on wide screens, two rows on tablets, stacked on phones */
++.reportToolbar {
++    display: grid;
++    grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
++    grid-template-areas:
++        "search course status actions"
++        "total total total total";
++    gap: 0.75rem;
++    align-items: center;
++}
++
++.reportToolbar .searchForm {
++    display: contents;
++}
++
++.reportToolbar .searchBar {
++    grid-area: search;
++    min-width: 0;
++    width: 100%;
++    max-width: none;
++}
++
++.reportToolbar select[name="course_id"] {
++    grid-area: course;
++    width: auto;
++    min-width: 150px;
++    margin: 0;
++}
++
++.reportToolbar select[name="status"] {
++    grid-area: status;
++    width: auto;
++    min-width: 150px;
++    margin: 0;
++}
++
++.reportToolbar .resultsCount {
++    grid-area: total;
++    margin: 0;
++}
++
++/* Export CSV and Print share the free space on one line, at most two buttons side by side */
++.reportToolbar .resultsActions {
++    grid-area: actions;
++    display: flex;
++    flex-wrap: nowrap;
++    gap: 0.5rem;
++    margin: 0;
++    min-width: 0;
++}
++
++.reportToolbar .resultsActions .btn {
++    flex: 1 1 0;
++    width: auto;
++    height: auto;
++    padding: 0.55rem 1.1rem;
++}
++
++.reportToolbar .resultsActions .btnText {
++    position: static;
++    width: auto;
++    height: auto;
++    overflow: visible;
++    clip: auto;
++}
++
++@media (max-width: 1023px) {
++    .reportToolbar {
++        grid-template-columns: 1fr 1fr;
++        grid-template-areas:
++            "search search"
++            "course status"
++            "total actions";
++    }
++
++    .reportToolbar .resultsActions {
++        justify-content: flex-end;
++    }
++}
++
++@media (max-width: 599px) {
++    .reportToolbar {
++        grid-template-columns: 1fr;
++        grid-template-areas:
++            "search"
++            "course"
++            "status"
++            "total"
++            "actions";
++    }
++
++    .reportToolbar .resultsActions {
++        display: grid;
++        grid-template-columns: 1fr 1fr;
++    }
++
++    .reportToolbar .resultsActions .btn {
++        justify-content: center;
++        width: 100%;
++    }
++}
++
++/* Users pills: smaller and regular weight */
++.roleTabs a {
++    padding: 0.28rem 0.8rem;
++    font-size: 0.8rem;
++    font-weight: 400;
++}
++
++/* Bulk bar: shown above a table when rows are ticked */
++.bulkBar {
++    display: flex;
++    flex-wrap: wrap;
++    align-items: center;
++    gap: 0.75rem;
++    margin: 0 0 1rem;
++    padding: 0.6rem 0.9rem;
++    background: #f4f1ec;
++    border: 1.5px solid var(--line);
++    border-radius: 14px;
++}
++
++.bulkBar .bulkCount {
++    margin-right: auto;
++    font-weight: 600;
++}
++
++/* Printing: rows that are not ticked are left out when some rows are ticked */
++@media print {
++    tr.printHide {
++        display: none;
++    }
++}
++
++/* ---------- Final pass: empty note, responsive fields, buttons ---------- */
++#noSubjects {
++    font-weight: 400;
++}
++
++/* Filter dropdowns share the row with the search and grow with the window */
++.searchForm > select {
++    flex: 1 1 160px;
++    max-width: none;
++    min-width: 0;
++}
++
++/* Buttons beside the search or dropdowns fill whatever space is left */
++.searchForm > .btn,
++.toolbarRow > .btn,
++.resultsActions .btn {
++    flex: 1 1 auto;
++}
++
++/* Button shadows match the panel shadows */
++.btn {
++    box-shadow: var(--shadow);
++}
++
++.btn:hover {
++    box-shadow: var(--shadow-lift);
++}
++
++.btn:active {
++    box-shadow: none;
++}
++
++/* ---------- Search rows: the field grows, the search button is wider than the dropdown beside it ---------- */
++.searchForm .searchBar {
++    flex: 1 1 260px;
++    max-width: none;
++    width: auto;
++}
++
++.searchBtn {
++    flex: 0 0 auto;
++    width: 5.5rem;
++}
++
++/* ---------- Inputs and dropdowns: text and width follow the window ---------- */
++input,
++select {
++    max-width: 100%;
++    min-width: 0;
++    font-size: clamp(0.85rem, 0.8rem + 0.25vw, 1rem);
++}
++
++/* ---------- Dark buttons: solid black ---------- */
++.btnPrimary,
++.searchBtn {
++    background: #000;
++}
++
++.btnPrimary:hover,
++.searchBtn:hover {
++    background: #222;
++}
++
++/* ---------- Pagination arrows sit on a light grey circle ---------- */
++.pagination .page-item:first-child .page-link,
++.pagination .page-item:last-child .page-link {
++    width: 38px;
++    border-radius: 50%;
++    background-color: #ebe6de;
++}
++
++.pagination .page-item:first-child .page-link:hover,
++.pagination .page-item:last-child .page-link:hover {
++    background-color: #ddd6cb;
++}
++
++/* ---------- User filter pills lift on hover like buttons ---------- */
++.roleTabs a {
++    transition: transform 0.2s var(--ease), box-shadow 0.2s, background 0.2s;
++}
++
++.roleTabs a:hover {
++    transform: translateY(-2px);
++    box-shadow: var(--shadow-lift);
++}
++
++/* ---------- Primary buttons: text and width follow the window ---------- */
++.btn,
++.btnPrimary {
++    max-width: 100%;
++    font-size: clamp(0.8rem, 0.74rem + 0.3vw, 0.95rem);
++    white-space: nowrap;
++}
++
++.btnPrimary {
++    min-width: min(9rem, 100%);
++    padding-inline: clamp(0.8rem, 0.6rem + 0.8vw, 1.4rem);
++}
+diff --git a/public/icons/arrows-up-down.svg b/public/icons/arrows-up-down.svg
+new file mode 100644
+index 0000000..3f575bf
+--- /dev/null
++++ b/public/icons/arrows-up-down.svg
+@@ -0,0 +1 @@
++<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M2.84 6.38 4.4 4.83c1.33-1.33 2-2 2.82-2 .83 0 1.5.67 2.83 2l1.55 1.55" stroke="currentColor"></path><path d="m12.4 17.62 1.55 1.55c1.33 1.33 2 2 2.83 2s1.5-.67 2.83-2l1.55-1.55" stroke="currentColor"></path><path d="M7.22 20.67V2.98" stroke="currentColor"></path><path d="M16.78 3.55v17.4" stroke="currentColor"></path></svg>
+\ No newline at end of file
+diff --git a/public/icons/calendar.svg b/public/icons/calendar.svg
+new file mode 100644
+index 0000000..a5ac26b
+--- /dev/null
++++ b/public/icons/calendar.svg
+@@ -0,0 +1 @@
++<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="24" height="24" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path opacity=".2" d="M3.01 5.46c0-.95 0-1.42.3-1.7.29-.3.76-.3 1.7-.3H19c.94 0 1.41 0 1.7.3.3.28.3.75.3 1.7V6.7c0 .94 0 1.41-.3 1.7-.29.3-.76.3-1.7.3H5c-.94 0-1.41 0-1.7-.3C3 8.11 3 7.64 3 6.7z" fill="currentColor"></path><path d="M11.01 21.44H13c3.77 0 5.66 0 6.83-1.17C21 19.09 21 17.21 21 13.44v-1.98c0-3.77 0-5.66-1.17-6.83S16.77 3.46 13 3.46h-2c-3.77 0-5.66 0-6.83 1.17S3 7.69 3 11.46v1.98c0 3.77 0 5.65 1.17 6.83s3.06 1.17 6.83 1.17" stroke="currentColor"></path><path d="M7.69 1.76v3.4" stroke="currentColor"></path><path d="M16.37 1.76v3.4" stroke="currentColor"></path><path d="M20.57 8.7H3.83" stroke="currentColor"></path></svg>
+\ No newline at end of file
+diff --git a/public/icons/check-circle.svg b/public/icons/check-circle.svg
+new file mode 100644
+index 0000000..9ec4021
+--- /dev/null
++++ b/public/icons/check-circle.svg
+@@ -0,0 +1 @@
++<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><circle opacity=".2" cx="12" cy="12" r="10.22" transform="rotate(90 12 12)" fill="currentColor"></circle><circle cx="12" cy="12" r="10.22" transform="rotate(90 12 12)" stroke="currentColor"></circle><path d="m7.18 12.77 1.55 1.9c.71.88 1.07 1.32 1.55 1.32s.83-.45 1.55-1.33l5-6.16" stroke="currentColor"></path></svg>
+\ No newline at end of file
+diff --git a/public/icons/check-square.svg b/public/icons/check-square.svg
+new file mode 100644
+index 0000000..8b9124d
+--- /dev/null
++++ b/public/icons/check-square.svg
+@@ -0,0 +1 @@
++<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="24" height="24" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path opacity=".2" d="M13.24 2.76c3.77 0 5.66 0 6.83 1.17s1.17 3.06 1.17 6.83v2.15c0 3.77 0 5.66-1.17 6.83S17 20.9 13.24 20.9h-2.48c-3.77 0-5.66 0-6.83-1.17s-1.17-3.06-1.17-6.83v-2.15c0-3.77 0-5.66 1.17-6.83S7 2.76 10.76 2.76z" fill="currentColor"></path><path d="m7.47 12.52 1.36 1.67c.72.88 1.08 1.32 1.55 1.32.48 0 .84-.44 1.55-1.33l4.6-5.68" stroke="currentColor"></path><path d="M2.76 13.24v-2.48c0-3.77 0-5.66 1.17-6.83S7 2.76 10.76 2.76h2.48c3.77 0 5.66 0 6.83 1.17s1.17 3.06 1.17 6.83v2.48c0 3.77 0 5.66-1.17 6.83s-3.06 1.17-6.83 1.17h-2.48c-3.77 0-5.66 0-6.83-1.17S2.76 17 2.76 13.24" stroke="currentColor"></path></svg>
+\ No newline at end of file
+diff --git a/public/icons/circle.svg b/public/icons/circle.svg
+new file mode 100644
+index 0000000..a9ab859
+--- /dev/null
++++ b/public/icons/circle.svg
+@@ -0,0 +1 @@
++<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><circle opacity=".2" cx="12" cy="12" r="10.3" transform="rotate(90 12 12)" fill="currentColor"></circle><circle cx="12" cy="12" r="10.3" transform="rotate(90 12 12)" stroke="currentColor"></circle></svg>
+\ No newline at end of file
+diff --git a/public/icons/file-sparkle.svg b/public/icons/file-sparkle.svg
+deleted file mode 100644
+index d859b28..0000000
+--- a/public/icons/file-sparkle.svg
++++ /dev/null
+@@ -1 +0,0 @@
+-<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path opacity=".2" d="M11.8 22.26c-3.77 0-5.65 0-6.83-1.17S3.8 18.04 3.8 14.26v-4.5c0-3.74 0-5.61 1.16-6.78s3.02-1.19 6.76-1.23l1.7-.01v6.8h6.78v10.07l-2.5-3.28-3.13 3.28 2.27 1.64.85 2.01z" fill="currentColor"></path><path d="M20.2 11.26v-.14c0-1.66 0-2.5-.32-3.24-.31-.75-.9-1.33-2.1-2.49l-.58-.56-.84-.84c-.97-.97-1.45-1.45-2.05-1.75l-.47-.19c-.63-.21-1.31-.21-2.68-.21-3.15 0-4.73 0-5.8.83a4 4 0 0 0-.72.72c-.84 1.08-.84 2.65-.84 5.8v5.07c0 3.78 0 5.66 1.17 6.83 1.18 1.17 3.06 1.17 6.84 1.17" stroke="currentColor"></path><path d="M13.22 2.35v2.46c0 1.89 0 2.83.58 3.42.59.58 1.53.58 3.42.58h2.46" stroke="currentColor"></path><path d="M17.58 14.32c0 1.95-2.1 4.08-4.08 4.08" stroke="currentColor"></path><path d="M17.58 14.32c0 1.96 2.12 4.08 4.08 4.08" stroke="currentColor"></path><path d="M17.58 22.47c0-1.92-2.12-4.07-4.08-4.07" stroke="currentColor"></path><path d="M17.58 22.47c0-1.94 2.14-4.07 4.08-4.07" stroke="currentColor"></path></svg>
+\ No newline at end of file
+diff --git a/public/icons/filter.svg b/public/icons/filter.svg
+deleted file mode 100644
+index 67364f2..0000000
+--- a/public/icons/filter.svg
++++ /dev/null
+@@ -1 +0,0 @@
+-<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path opacity=".2" d="M6.62 11.22 2.87 7.46l-.18-.18a3 3 0 0 1-.8-1.9v-.26c0-.3 0-.44.02-.57a3 3 0 0 1 2.74-2.74h14.77a3 3 0 0 1 2.75 2.74v.82a3 3 0 0 1-.97 2.1l-3.75 3.75c-.87.87-1.3 1.3-1.53 1.85s-.23 1.16-.23 2.4v.67c0 .93 0 1.4-.13 1.82a3 3 0 0 1-.35.76c-.24.37-.6.67-1.3 1.27-1.91 1.6-2.86 2.4-3.67 2.35a2 2 0 0 1-1.3-.6c-.56-.58-.56-1.83-.56-4.32v-1.96c0-1.23 0-1.84-.23-2.39s-.66-.98-1.53-1.85" fill="currentColor"></path><path d="m2.87 7.46 3.75 3.76h0c.87.87 1.3 1.3 1.53 1.85s.23 1.16.23 2.4v1.95c0 2.5 0 3.74.56 4.32a2 2 0 0 0 1.3.6c.8.06 1.76-.74 3.66-2.35.71-.6 1.07-.9 1.31-1.27a3 3 0 0 0 .35-.76c.13-.43.13-.9.13-1.82v-.68c0-1.23 0-1.84.23-2.39s.66-.98 1.53-1.85l3.75-3.76.18-.18a3 3 0 0 0 .8-1.9v-.26l-.01-.57a3 3 0 0 0-2.75-2.74H4.65A3 3 0 0 0 1.9 4.55l-.01.57v.25a3 3 0 0 0 .97 2.1" stroke="currentColor"></path></svg>
+\ No newline at end of file
+diff --git a/public/icons/minus-square.svg b/public/icons/minus-square.svg
+new file mode 100644
+index 0000000..6ccdf78
+--- /dev/null
++++ b/public/icons/minus-square.svg
+@@ -0,0 +1 @@
++<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path opacity=".2" d="M13.34 21.34c3.77 0 5.66 0 6.83-1.17s1.17-3.06 1.17-6.83v-2.68c0-3.77 0-5.66-1.17-6.83s-3.06-1.17-6.83-1.17h-2.68c-3.77 0-5.66 0-6.83 1.17S2.66 6.9 2.66 10.66v2.68c0 3.77 0 5.66 1.17 6.83s3.06 1.17 6.83 1.17z" fill="currentColor"></path><path d="M17 12H7" stroke="currentColor"></path><path d="M2.66 13.34v-2.68c0-3.77 0-5.66 1.17-6.83s3.06-1.17 6.83-1.17h2.68c3.77 0 5.66 0 6.83 1.17s1.17 3.06 1.17 6.83v2.68c0 3.77 0 5.66-1.17 6.83s-3.06 1.17-6.83 1.17h-2.68c-3.77 0-5.66 0-6.83-1.17s-1.17-3.06-1.17-6.83" stroke="currentColor"></path></svg>
+\ No newline at end of file
+diff --git a/public/icons/sort-a-z.svg b/public/icons/sort-a-z.svg
+deleted file mode 100644
+index 8381845..0000000
+--- a/public/icons/sort-a-z.svg
++++ /dev/null
+@@ -1 +0,0 @@
+-<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="m10.8 17.56-.98.98c-1.33 1.34-2 2-2.83 2s-1.5-.66-2.83-2h0l-.99-.98" stroke="currentColor"></path><path d="M6.99 3.49v16.92" stroke="currentColor"></path><path d="m14.5 11 1.27-4.32h0c.63-2.13.94-3.2 1.52-3.19.59 0 .87 1.08 1.44 3.22L19.87 11" stroke="currentColor"></path><path d="M15.5 8.12h3.47" stroke="currentColor"></path><path d="M19.94 20.41h-3.58c-1.11 0-1.67 0-1.8-.32-.11-.32.3-.7 1.14-1.43l2.97-2.6c.84-.74 1.25-1.11 1.13-1.44s-.68-.32-1.8-.32h-3.68" stroke="currentColor"></path></svg>
+\ No newline at end of file
+diff --git a/public/icons/sort-z-a.svg b/public/icons/sort-z-a.svg
+deleted file mode 100644
+index e3d5c63..0000000
+--- a/public/icons/sort-z-a.svg
++++ /dev/null
+@@ -1 +0,0 @@
+-<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="m10.8 6.61-.98-.99c-1.33-1.33-2-2-2.83-2s-1.5.66-2.83 2h0l-.99.99" stroke="currentColor"></path><path d="M6.99 20.68V3.75" stroke="currentColor"></path><path d="M19.94 20.41h-3.58c-1.11 0-1.67 0-1.8-.32-.11-.32.3-.7 1.14-1.43l2.97-2.6c.84-.74 1.25-1.11 1.13-1.44s-.68-.32-1.8-.32h-3.68" stroke="currentColor"></path><path d="m14.5 11 1.27-4.32h0c.63-2.13.94-3.2 1.52-3.19.59 0 .87 1.08 1.44 3.22L19.87 11" stroke="currentColor"></path><path d="M15.5 8.12h3.47" stroke="currentColor"></path></svg>
+\ No newline at end of file
+diff --git a/public/icons/square.svg b/public/icons/square.svg
+new file mode 100644
+index 0000000..ea7242e
+--- /dev/null
++++ b/public/icons/square.svg
+@@ -0,0 +1 @@
++<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="24" height="24" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path opacity=".2" d="M13.4 21.4c3.76 0 5.65 0 6.82-1.18 1.17-1.17 1.17-3.06 1.17-6.83v-2.78c0-3.77 0-5.66-1.17-6.83s-3.06-1.17-6.83-1.17h-2.78c-3.77 0-5.66 0-6.83 1.17s-1.17 3.06-1.17 6.83v2.78c0 3.77 0 5.66 1.17 6.83s3.06 1.17 6.83 1.17z" fill="currentColor"></path><path d="M2.6 13.4v-2.8c0-3.76 0-5.65 1.18-6.82 1.17-1.17 3.06-1.17 6.83-1.17h2.78c3.77 0 5.66 0 6.83 1.17s1.17 3.06 1.17 6.83v2.78c0 3.77 0 5.66-1.17 6.83s-3.06 1.17-6.83 1.17h-2.78c-3.77 0-5.66 0-6.83-1.17s-1.17-3.06-1.17-6.83" stroke="currentColor"></path></svg>
+\ No newline at end of file
+diff --git a/public/js/app.js b/public/js/app.js
+index 9214c26..8626a37 100644
+--- a/public/js/app.js
++++ b/public/js/app.js
+@@ -48,3 +48,102 @@ document.addEventListener('click', (event) => {
+     button.setAttribute('aria-pressed', String(showing));
+     button.setAttribute('aria-label', showing ? 'Hide password' : 'Show password');
+ });
++
++// Row tick boxes: the heading box ticks or clears every row of its table, and follows the rows' state.
++// After each change the bulk bar under the table and the report's Export CSV link follow the ticked rows.
++function syncTable(table) {
++    const rows = [...table.querySelectorAll('[data-row-check]')];
++    const all = table.querySelector('[data-check-all]');
++    const ticked = rows.filter((row) => row.checked).length;
++    if (all) {
++        all.checked = rows.length > 0 && ticked === rows.length;
++        all.indeterminate = ticked > 0 && ticked < rows.length;
++    }
++    syncBulk(table, rows.filter((row) => row.checked), rows.length);
++    syncExport(table);
++}
++
++function syncBulk(table, ticked, total) {
++    const form = table.closest('.tableWrap')?.previousElementSibling;
++    if (!form || !form.matches('[data-bulk]')) return;
++    form.querySelectorAll('input[name="ids[]"]').forEach((input) => input.remove());
++    ticked.forEach((row) => {
++        const input = document.createElement('input');
++        input.type = 'hidden';
++        input.name = 'ids[]';
++        input.value = row.value;
++        form.appendChild(input);
++    });
++    form.hidden = ticked.length === 0;
++    const count = form.querySelector('.bulkCount');
++    if (count) count.textContent = ticked.length === total ? `All ${total} selected` : `${ticked.length} selected`;
++    const button = form.querySelector('.bulkDelete');
++    if (button) button.textContent = ticked.length === total ? 'Delete all' : 'Delete selected';
++}
++
++// Export CSV follows the ticked rows; with nothing ticked it exports the whole filtered list.
++function syncExport(table) {
++    const link = document.getElementById('exportCsv');
++    if (!link || !link.dataset.base) return;
++    const ids = [...table.querySelectorAll('[data-row-check]:checked')].map((row) => `ids[]=${row.value}`);
++    link.href = link.dataset.base + (ids.length ? '&' + ids.join('&') : '');
++}
++
++document.addEventListener('change', (event) => {
++    const box = event.target;
++    const table = box.closest('table');
++    if (!table || !box.matches('[data-check-all], [data-row-check]')) return;
++    if (box.matches('[data-check-all]')) {
++        table.querySelectorAll('[data-row-check]').forEach((row) => { row.checked = box.checked; });
++    }
++    syncTable(table);
++});
++
++document.querySelectorAll('table').forEach((table) => {
++    if (table.querySelector('[data-row-check]')) syncTable(table);
++});
++
++// Print: when some rows are ticked, only those rows are printed; with none ticked, every row prints.
++window.addEventListener('beforeprint', () => {
++    document.querySelectorAll('table').forEach((table) => {
++        const rows = [...table.querySelectorAll('[data-row-check]')];
++        const ticked = rows.filter((row) => row.checked);
++        if (!ticked.length) return;
++        rows.forEach((row) => row.closest('tr')?.classList.toggle('printHide', !row.checked));
++    });
++});
++window.addEventListener('afterprint', () => {
++    document.querySelectorAll('tr.printHide').forEach((row) => row.classList.remove('printHide'));
++});
++
++// User form: the Designation field is only for admins and staff.
++function syncDesignation(select) {
++    const field = select.form?.querySelector('[data-designation]');
++    if (!field) return;
++    const isStudent = select.value === 'student';
++    field.hidden = isStudent;
++    field.querySelector('input').required = !isStudent;
++}
++document.querySelectorAll('[data-role-select]').forEach(syncDesignation);
++document.addEventListener('change', (event) => {
++    if (event.target.matches('[data-role-select]')) syncDesignation(event.target);
++});
++
++// Date fields: clicking the calendar icon opens the date picker.
++document.addEventListener('click', (event) => {
++    const wrap = event.target.closest('.dateWrap');
++    const input = wrap?.querySelector('input[type="date"]');
++    if (input && event.target !== input && input.showPicker) {
++        try { input.showPicker(); } catch (e) { input.focus(); }
++    }
++});
++
++// Dropdowns showing a blank or "All" choice look like a placeholder, in the same grey as text-field hints.
++function syncPlaceholder(select) {
++    const chosen = select.selectedOptions[0];
++    select.classList.toggle('isPlaceholder', !!chosen && (chosen.value === '' || chosen.hasAttribute('data-placeholder')));
++}
++document.querySelectorAll('select').forEach(syncPlaceholder);
++document.addEventListener('change', (event) => {
++    if (event.target.tagName === 'SELECT') syncPlaceholder(event.target);
++});
+diff --git a/resources/views/auth/login.blade.php b/resources/views/auth/login.blade.php
+index 011e0d5..d739cd4 100644
+--- a/resources/views/auth/login.blade.php
++++ b/resources/views/auth/login.blade.php
+@@ -9,10 +9,10 @@
+             <p class="muted">Log in to continue.</p>
+         <form method="POST" action="/login">
+             @csrf
+-            <label>Email
++            <label>Email <span class="req" aria-hidden="true">*</span>
+                 <input type="email" name="email" value="{{ old('email') }}" required autofocus>
+             </label>
+-            <label>Password
++            <label>Password <span class="req" aria-hidden="true">*</span>
+                 <div class="pwWrap">
+                     <input type="password" name="password" required>
+                     <button type="button" class="pwToggle" data-toggle-password aria-label="Show password" aria-pressed="false"><span class="iconShow"><x-icon name="eye" /></span><span class="iconHide"><x-icon name="eye-closed" /></span></button>
+diff --git a/resources/views/auth/password.blade.php b/resources/views/auth/password.blade.php
+index 4890a5e..aaa7930 100644
+--- a/resources/views/auth/password.blade.php
++++ b/resources/views/auth/password.blade.php
+@@ -3,24 +3,29 @@
+ @section('title', 'Change password')
+ 
+ @section('content')
+-<main class="appShell narrow">
++<main class="appShell centerPage">
++    <div class="centerBox">
++    <div class="appLogo" aria-hidden="true">
++        <img src="{{ asset('favicon.svg') }}" alt="" width="64" height="64">
++        <span>SIMS</span>
++    </div>
+     <section class="panel">
+         <h2>Change password</h2>
+         <form method="POST" action="/password">
+             @csrf
+-            <label>Current password
++            <label>Current password <span class="req" aria-hidden="true">*</span>
+                 <div class="pwWrap">
+                     <input type="password" name="current_password" required>
+                     <button type="button" class="pwToggle" data-toggle-password aria-label="Show password" aria-pressed="false"><span class="iconShow"><x-icon name="eye" /></span><span class="iconHide"><x-icon name="eye-closed" /></span></button>
+                 </div>
+             </label>
+-            <label>New password (at least 8 characters)
++            <label>New password (at least 8 characters) <span class="req" aria-hidden="true">*</span>
+                 <div class="pwWrap">
+                     <input type="password" name="password" required>
+                     <button type="button" class="pwToggle" data-toggle-password aria-label="Show password" aria-pressed="false"><span class="iconShow"><x-icon name="eye" /></span><span class="iconHide"><x-icon name="eye-closed" /></span></button>
+                 </div>
+             </label>
+-            <label>Confirm new password
++            <label>Confirm new password <span class="req" aria-hidden="true">*</span>
+                 <div class="pwWrap">
+                     <input type="password" name="password_confirmation" required>
+                     <button type="button" class="pwToggle" data-toggle-password aria-label="Show password" aria-pressed="false"><span class="iconShow"><x-icon name="eye" /></span><span class="iconHide"><x-icon name="eye-closed" /></span></button>
+@@ -29,5 +34,6 @@
+             <button class="btn btnPrimary"><x-icon name="check" />Save password</button>
+         </form>
+     </section>
++    </div>
+ </main>
+ @endsection
+diff --git a/resources/views/auth/register.blade.php b/resources/views/auth/register.blade.php
+index 7231c9d..1d4439b 100644
+--- a/resources/views/auth/register.blade.php
++++ b/resources/views/auth/register.blade.php
+@@ -9,22 +9,22 @@
+         <p class="muted">Use the Student ID given by the registrar.</p>
+         <form method="POST" action="/register">
+             @csrf
+-            <label>Student ID
++            <label>Student ID <span class="req" aria-hidden="true">*</span>
+                 <input type="text" name="student_id" value="{{ old('student_id') }}" inputmode="numeric" required>
+             </label>
+-            <label>Full name
++            <label>Full name <span class="req" aria-hidden="true">*</span>
+                 <input type="text" name="name" value="{{ old('name') }}" maxlength="100" required>
+             </label>
+-            <label>Email
++            <label>Email <span class="req" aria-hidden="true">*</span>
+                 <input type="email" name="email" value="{{ old('email') }}" required>
+             </label>
+-            <label>Password (at least 8 characters)
++            <label>Password (at least 8 characters) <span class="req" aria-hidden="true">*</span>
+                 <div class="pwWrap">
+                     <input type="password" name="password" required>
+                     <button type="button" class="pwToggle" data-toggle-password aria-label="Show password" aria-pressed="false"><span class="iconShow"><x-icon name="eye" /></span><span class="iconHide"><x-icon name="eye-closed" /></span></button>
+                 </div>
+             </label>
+-            <label>Confirm password
++            <label>Confirm password <span class="req" aria-hidden="true">*</span>
+                 <div class="pwWrap">
+                     <input type="password" name="password_confirmation" required>
+                     <button type="button" class="pwToggle" data-toggle-password aria-label="Show password" aria-pressed="false"><span class="iconShow"><x-icon name="eye" /></span><span class="iconHide"><x-icon name="eye-closed" /></span></button>
+diff --git a/resources/views/components/row-check.blade.php b/resources/views/components/row-check.blade.php
+new file mode 100644
+index 0000000..ab99414
+--- /dev/null
++++ b/resources/views/components/row-check.blade.php
+@@ -0,0 +1,9 @@
++{{-- Row selection tick box drawn with the square / check-square icons.
++     <x-row-check /> in the heading selects every row of the table; <x-row-check :value="$id" /> in a row. --}}
++@props(['value' => null, 'label' => null])
++<label class="rowCheck" title="{{ $value === null ? 'Select all rows' : 'Select row' }}">
++    <input type="checkbox" class="visuallyHidden" {{ $value === null ? 'data-check-all' : 'data-row-check' }}
++        @if ($value !== null) value="{{ $value }}" @endif
++        aria-label="{{ $label ?? ($value === null ? 'Select all rows' : 'Select row') }}">
++    <span class="boxOff"><x-icon name="square" /></span><span class="boxOn"><x-icon name="check-square" /></span><span class="boxMixed"><x-icon name="minus-square" /></span>
++</label>
+diff --git a/resources/views/components/sort-th.blade.php b/resources/views/components/sort-th.blade.php
+new file mode 100644
+index 0000000..4212c9e
+--- /dev/null
++++ b/resources/views/components/sort-th.blade.php
+@@ -0,0 +1,17 @@
++{{-- Table heading with a sort icon on the right. Usage: <x-sort-th key="name">Full name</x-sort-th>
++     Clicking the icon sorts A to Z, clicking again sorts Z to A. Other filters and the search stay as they are. --}}
++@props(['key'])
++@php
++    $active = request('sort') === $key;
++    $dir = $active && request('dir') !== 'desc' ? 'asc' : ($active ? 'desc' : null);
++    $next = $dir === 'asc' ? 'desc' : 'asc';
++    $url = request()->fullUrlWithQuery(['sort' => $key, 'dir' => $next, 'page' => null]);
++    // drop every "..._page" number too (the users page has one per group)
++    $url = preg_replace('/([?&])[a-z]+_page=\d+&?/', '$1', $url);
++    $label = trim(strip_tags($slot));
++@endphp
++<th @if ($dir) aria-sort="{{ $dir === 'asc' ? 'ascending' : 'descending' }}" @endif>
++    <span class="sortHead">{{ $slot }}<a href="{{ $url }}" @class(['sortLink', 'sortAsc' => $dir === 'asc', 'sortDesc' => $dir === 'desc'])
++        title="Sort by {{ strtolower($label) }}{{ $next === 'asc' ? ', A to Z' : ', Z to A' }}"
++        aria-label="Sort by {{ strtolower($label) }}{{ $next === 'asc' ? ', A to Z' : ', Z to A' }}"><x-icon name="arrows-up-down" /></a></span>
++</th>
+diff --git a/resources/views/courses/_form.blade.php b/resources/views/courses/_form.blade.php
+index 24f4b37..923aac4 100644
+--- a/resources/views/courses/_form.blade.php
++++ b/resources/views/courses/_form.blade.php
+@@ -1,5 +1,5 @@
+-<div class="formGrid">
+-    <label>Course code
++<div class="formGrid formGrid3">
++    <label>Course code <span class="req" aria-hidden="true">*</span>
+         <select name="code" required onchange="this.form.querySelector('[name=name]').value = this.selectedOptions[0].dataset.name || ''">
+             <option value="" disabled hidden @selected(old('code', $course->code ?? '') === '')>Choose a course…</option>
+             @foreach (\App\Models\Course::CHOICES as $code => $name)
+@@ -7,7 +7,12 @@
+             @endforeach
+         </select>
+     </label>
+-    <label>Course name
++    <label>Course name <span class="req" aria-hidden="true">*</span>
+         <input type="text" name="name" value="{{ old('name', $course->name ?? '') }}" maxlength="120" placeholder="Filled in from the code" required>
+     </label>
++    <label>Student capacity <span class="req" aria-hidden="true">*</span>
++        <input type="number" name="capacity" value="{{ old('capacity', $course->capacity ?? 50) }}"
++            min="{{ max(1, $course?->students()->count() ?? 0) }}" step="1" max="1000" inputmode="numeric" placeholder="Most students allowed" required>
++    </label>
+ </div>
++<p class="reqNote"><span class="req">*</span> Required field</p>
+diff --git a/resources/views/courses/index.blade.php b/resources/views/courses/index.blade.php
+index 75dcf6c..13f6cab 100644
+--- a/resources/views/courses/index.blade.php
++++ b/resources/views/courses/index.blade.php
+@@ -19,23 +19,44 @@
+         @if ($courses->isEmpty())
+         <div class="emptyState">No courses yet.</div>
+         @else
++                @if (auth()->user()->isAdmin())
++        <form method="POST" action="/courses/bulk-delete" class="bulkBar" data-bulk data-confirm="Delete the selected courses? Courses that still have students are skipped." hidden>
++            @csrf
++            <span class="bulkCount" aria-live="polite"></span>
++            <button class="btn btnDanger bulkDelete"><x-icon name="trash" />Delete selected</button>
++        </form>
++        @endif
+         <div class="tableWrap">
+             <table class="dataTable">
+-                <thead><tr><th>Code</th><th>Name</th><th>Students</th><th>Subjects</th><th>Actions</th></tr></thead>
++                <thead>
++                    <tr>
++                        <th class="colCheck"><x-row-check /></th>
++                        <th class="colNum">#</th>
++                        <x-sort-th key="code">Code</x-sort-th>
++                        <x-sort-th key="name">Name</x-sort-th>
++                        <x-sort-th key="students">Students / capacity</x-sort-th>
++                        <th>Subjects</th>
++                        <th>Actions</th>
++                    </tr>
++                </thead>
+                 <tbody>
+                     @foreach ($courses as $course)
+                     <tr>
++                        <td class="colCheck"><x-row-check :value="$course->id" :label="'Select '.$course->code" /></td>
++                        <td class="colNum">{{ $courses->firstItem() + $loop->index }}</td>
+                         <td>{{ $course->code }}</td>
+                         <td>{{ $course->name }}</td>
+-                        <td>{{ $course->students_count }}</td>
++                        <td>
++                            <span @class(['capacity', 'capacityFull' => $course->students_count >= $course->capacity])>{{ $course->students_count }} / {{ $course->capacity }}</span>
++                        </td>
+                         <td>{{ $course->subjects_count }}</td>
+                         <td>
+                             <div class="rowActions">
+-                                <a class="btn btnSmall" href="/courses/{{ $course->id }}/edit"><x-icon name="edit" />Edit</a>
++                                <a class="btn btnSmall btnIcon btnEdit" href="/courses/{{ $course->id }}/edit" title="Edit" aria-label="Edit"><x-icon name="edit" /><span class="btnText">Edit</span></a>
+                                 @if (auth()->user()->isAdmin())
+                                 <form method="POST" action="/courses/{{ $course->id }}" data-confirm="Delete this course? This cannot be undone.">
+                                     @csrf @method('DELETE')
+-                                    <button class="btn btnSmall btnDanger"><x-icon name="trash" />Delete</button>
++                                    <button class="btn btnSmall btnDanger btnIcon" title="Delete" aria-label="Delete"><x-icon name="trash" /><span class="btnText">Delete</span></button>
+                                 </form>
+                                 @endif
+                             </div>
+diff --git a/resources/views/enrollments/index.blade.php b/resources/views/enrollments/index.blade.php
+index 17f691b..67b2d2e 100644
+--- a/resources/views/enrollments/index.blade.php
++++ b/resources/views/enrollments/index.blade.php
+@@ -15,96 +15,118 @@
+         <form method="POST" action="/enrollments" id="enrollForm">
+             @csrf
+             <div class="enrollLayout">
+-                <div>
+-                    <fieldset class="step">
+-                        <legend><b>1</b>Student</legend>
+-                        <input type="search" id="studentSearch" list="studentOptions" autocomplete="off"
+-                               placeholder="Type a student ID or name" aria-label="Student"
+-                               value="{{ $picked ? $picked->student_id.' – '.$picked->full_name : '' }}" required>
+-                        <datalist id="studentOptions">
+-                            @foreach ($students as $s)
+-                            <option value="{{ $s->student_id }} – {{ $s->full_name }}" data-id="{{ $s->id }}"></option>
+-                            @endforeach
+-                        </datalist>
+-                        <input type="hidden" name="student_id" id="studentId" value="{{ old('student_id') }}">
+-                    </fieldset>
++                <fieldset class="step enrollStudent">
++                    <legend><b>1</b>Student <span class="req" aria-hidden="true">*</span></legend>
++                    <input type="text" id="studentSearch" list="studentOptions" autocomplete="off"
++                           placeholder="Type a student ID or name" aria-label="Student"
++                           value="{{ $picked ? $picked->student_id.' – '.$picked->full_name : '' }}" required>
++                    <datalist id="studentOptions">
++                        @foreach ($students as $s)
++                        <option value="{{ $s->student_id }} – {{ $s->full_name }}" data-id="{{ $s->id }}" data-course="{{ $s->course_id }}"></option>
++                        @endforeach
++                    </datalist>
++                    <input type="hidden" name="student_id" id="studentId" value="{{ old('student_id') }}">
++                </fieldset>
+ 
+-                    <fieldset class="step">
+-                        <legend><b>2</b>Term</legend>
+-                        <div class="formGrid">
+-                            <label>School year
+-                                <input type="text" name="school_year" value="{{ old('school_year', '2026-2027') }}" pattern="\d{4}-\d{4}" placeholder="2026-2027" required>
+-                            </label>
+-                            <label>Semester
+-                                <select name="semester" required>
+-                                    <option value="" disabled hidden @selected(old('semester', '') === '')>Choose a semester…</option>
+-                                    @foreach (['1st', '2nd', 'Summer'] as $sem)
+-                                    <option value="{{ $sem }}" @selected(old('semester') == $sem)>{{ $sem }}</option>
+-                                    @endforeach
+-                                </select>
+-                            </label>
+-                        </div>
+-                    </fieldset>
+-                </div>
++                <fieldset class="step enrollTerm">
++                    <legend><b>2</b>Term</legend>
++                    <div class="formGrid">
++                        <label>School year <span class="req" aria-hidden="true">*</span>
++                            <input type="text" name="school_year" value="{{ old('school_year', '2026-2027') }}" pattern="\d{4}-\d{4}" placeholder="2026-2027" required>
++                        </label>
++                        <label>Semester <span class="req" aria-hidden="true">*</span>
++                            <select name="semester" required>
++                                <option value="" disabled hidden @selected(old('semester', '') === '')>Choose a semester…</option>
++                                @foreach (['1st', '2nd', 'Summer'] as $sem)
++                                <option value="{{ $sem }}" @selected(old('semester') == $sem)>{{ $sem }}</option>
++                                @endforeach
++                            </select>
++                        </label>
++                    </div>
++                </fieldset>
+ 
+-                <fieldset class="step">
+-                    <legend><b>3</b>Subjects</legend>
++                <fieldset class="step enrollSubjects">
++                    <legend><b>3</b>Subjects <span class="req" aria-hidden="true">*</span></legend>
+                     @if ($subjects->isEmpty())
+                     <div class="emptyState">No subjects yet. Add some on the Subjects page.</div>
+                     @else
+-                    <div class="subjectGroups">
+-                        @foreach ($subjects->groupBy(fn ($sub) => $sub->course?->code ?? 'Any') as $code => $group)
+-                        <div class="courseGroup">
+-                            <p class="courseGroupHead">{{ $code === 'Any' ? 'Any course' : $code.' · '.$group->first()->course->name }}</p>
+-                            <div class="subjectList">
+-                                @foreach ($group as $sub)
+-                                <label class="subjectPick">
+-                                    <input type="checkbox" name="subjects[]" value="{{ $sub->id }}" data-units="{{ $sub->units }}" @checked(in_array($sub->id, old('subjects', [])))>
+-                                    <span><strong>{{ $sub->code }}</strong> {{ $sub->title }}<small>{{ $sub->units }} units</small></span>
+-                                </label>
+-                                @endforeach
+-                            </div>
+-                        </div>
++                    <label class="subjectFilter">
++                        <select id="subjectFilter" aria-label="Show subjects for">
++                            <option value="" data-placeholder hidden>Show subjects for</option>
++                            <option value="all">All courses</option>
++                            @foreach ($courses as $c)
++                            <option value="{{ $c->id }}">{{ $c->code }} – {{ $c->name }}</option>
++                            @endforeach
++                        </select>
++                    </label>
++                    <div class="subjectList">
++                        @foreach ($subjects as $sub)
++                        <label class="subjectPick" data-course="{{ $sub->course_id }}">
++                            <input class="visuallyHidden" type="checkbox" name="subjects[]" value="{{ $sub->id }}" data-units="{{ $sub->units }}" @checked(in_array($sub->id, old('subjects', [])))>
++                            <span class="boxOff"><x-icon name="square" /></span><span class="boxOn"><x-icon name="check-square" /></span>
++                            <span><strong>{{ $sub->code }}</strong> {{ $sub->title }}<small>{{ $sub->units }} units · {{ $sub->course?->code ?? 'No course' }}</small></span>
++                        </label>
+                         @endforeach
+                     </div>
+-                    <p class="unitTotal" id="unitTotal">0 subjects · 0 units selected</p>
++                    <div class="emptyState" id="noSubjects" hidden>No subjects for this course yet.</div>
+                     @endif
+                 </fieldset>
++
++                {{-- Enroll button and the unit summary sit at the bottom: left column on wide screens, last on small ones --}}
++                <div class="enrollSubmit">
++                    <button class="btn btnPrimary"><x-icon name="check" /><span class="btnText">Enroll</span></button>
++                    <p class="unitTotal" id="unitTotal">0 subject(s) | 0 units selected</p>
++                </div>
+             </div>
+-            <button class="btn btnPrimary"><x-icon name="check" /><span class="btnText">Enroll</span></button>
+         </form>
+     </section>
+ 
+     <section class="panel">
+         <h2>Enrollment records</h2>
+         <form class="searchForm" method="GET" action="/enrollments">
+-            <div class="searchInputs">
+-                <input type="search" name="q" value="{{ request('q') }}" placeholder="Search student name or ID" aria-label="Search">
+-            </div>
+-            <button class="btn"><x-icon name="search" /><span class="btnText">Search</span></button>
+-            <a class="btn" href="/enrollments"><x-icon name="x" /><span class="btnText">Clear</span></a>
+-            @include('partials.sort_buttons')
++            @include('partials.search_bar', ['placeholder' => 'Search student name or ID'])
+         </form>
+ 
+         @if ($enrollments->isEmpty())
+         <div class="emptyState">No enrollment records found.</div>
+         @else
++        @if (auth()->user()->isAdmin())
++        <form method="POST" action="/enrollments/bulk-delete" class="bulkBar" data-bulk data-confirm="Remove the selected enrollments?" hidden>
++            @csrf
++            <span class="bulkCount" aria-live="polite"></span>
++            <button class="btn btnDanger bulkDelete"><x-icon name="trash" />Delete selected</button>
++        </form>
++        @endif
+         <div class="tableWrap">
+             <table class="dataTable">
+-                <thead><tr><th>Student</th><th>Subject</th><th>School year</th><th>Term</th>@if (auth()->user()->isAdmin())<th>Actions</th>@endif</tr></thead>
++                <thead>
++                    <tr>
++                        <th class="colCheck"><x-row-check /></th>
++                        <th class="colNum">#</th>
++                        <x-sort-th key="student">Student</x-sort-th>
++                        <x-sort-th key="subject">Subject</x-sort-th>
++                        <x-sort-th key="school_year">School year</x-sort-th>
++                        <th>Term</th>
++                        @if (auth()->user()->isAdmin())<th>Actions</th>@endif
++                    </tr>
++                </thead>
+                 <tbody>
+                     @foreach ($enrollments as $e)
+                     <tr>
++                        <td class="colCheck"><x-row-check :value="$e->id" :label="'Select '.$e->student->full_name.' '.$e->subject->code" /></td>
++                        <td class="colNum">{{ $enrollments->firstItem() + $loop->index }}</td>
+                         <td>{{ $e->student->full_name }}</td>
+                         <td>{{ $e->subject->code }} – {{ $e->subject->title }}</td>
+                         <td>{{ $e->school_year }}</td>
+                         <td>{{ $e->semester }}</td>
+                         @if (auth()->user()->isAdmin())
+                         <td>
+-                            <form method="POST" action="/enrollments/{{ $e->id }}" data-confirm="Remove {{ $e->subject->code }} from {{ $e->student->full_name }}?">
+-                                @csrf @method('DELETE')
+-                                <button class="btn btnSmall btnDanger"><x-icon name="trash" /><span class="btnText">Remove</span></button>
+-                            </form>
++                            <div class="rowActions">
++                                <form method="POST" action="/enrollments/{{ $e->id }}" data-confirm="Remove {{ $e->subject->code }} from {{ $e->student->full_name }}?">
++                                    @csrf @method('DELETE')
++                                    <button class="btn btnSmall btnDanger btnIcon" title="Remove" aria-label="Remove"><x-icon name="trash" /><span class="btnText">Remove</span></button>
++                                </form>
++                            </div>
+                         </td>
+                         @endif
+                     </tr>
+@@ -123,20 +145,41 @@ function countUnits() {
+         const ticked = [...document.querySelectorAll('.subjectPick input:checked')];
+         const units = ticked.reduce((sum, box) => sum + Number(box.dataset.units), 0);
+         const total = document.getElementById('unitTotal');
+-        if (total) total.textContent = `${ticked.length} subject(s) · ${units} units selected`;
++        if (total) total.textContent = `${ticked.length} subject(s) | ${units} units selected`;
+     }
+     document.addEventListener('change', countUnits);
+     countUnits();
+ 
+-    // The student search fills the hidden student_id only when the text matches a listed student
++    // "Show subjects for": blank or "All courses" shows every subject; a course shows only its own
++    const subjectFilter = document.getElementById('subjectFilter');
++    function filterSubjects() {
++        if (!subjectFilter) return;
++        const choice = subjectFilter.value;
++        let shown = 0;
++        document.querySelectorAll('.subjectPick').forEach((pick) => {
++            const show = choice === '' || choice === 'all' || pick.dataset.course === choice;
++            pick.hidden = !show;
++            if (show) shown++;
++        });
++        document.getElementById('noSubjects').hidden = shown > 0;
++    }
++    subjectFilter?.addEventListener('change', filterSubjects);
++
++    // The student search fills the hidden student_id only when the text matches a listed student,
++    // and switches the subject list to that student's course
+     const studentSearch = document.getElementById('studentSearch');
+     const studentId = document.getElementById('studentId');
+     function syncStudent() {
+         const match = [...document.querySelectorAll('#studentOptions option')].find((o) => o.value === studentSearch.value);
+         studentId.value = match ? match.dataset.id : '';
+         studentSearch.setCustomValidity(!studentSearch.value || match ? '' : 'Choose a student from the list.');
++        if (match && subjectFilter && subjectFilter.querySelector(`option[value="${match.dataset.course}"]`)) {
++            subjectFilter.value = match.dataset.course;
++            filterSubjects();
++        }
+     }
+     studentSearch.addEventListener('input', syncStudent);
+     syncStudent();
++    filterSubjects();
+ </script>
+ @endsection
+diff --git a/resources/views/grades/index.blade.php b/resources/views/grades/index.blade.php
+index 22f65d9..d1f938d 100644
+--- a/resources/views/grades/index.blade.php
++++ b/resources/views/grades/index.blade.php
+@@ -10,19 +10,14 @@
+     </header>
+ 
+     <section class="panel">
+-        <form class="searchForm" method="GET" action="/grades">
+-            <div class="searchInputs">
+-                <input type="search" name="q" value="{{ request('q') }}" placeholder="Search student name or ID">
+-                <select name="subject_id">
+-                    <option value="">All subjects</option>
+-                    @foreach ($subjects as $sub)
+-                    <option value="{{ $sub->id }}" @selected(request('subject_id') == $sub->id)>{{ $sub->code }}</option>
+-                    @endforeach
+-                </select>
+-            </div>
+-            <button class="btn"><x-icon name="search" /><span class="btnText">Search</span></button>
+-            <a class="btn" href="/grades"><x-icon name="x" /><span class="btnText">Clear</span></a>
+-            @include('partials.sort_buttons')
++        <form class="searchForm" method="GET" action="/grades" data-autosubmit>
++            @include('partials.search_bar', ['placeholder' => 'Search student name or ID'])
++            <select name="subject_id" aria-label="Subject">
++                <option value="">All subjects</option>
++                @foreach ($subjects as $sub)
++                <option value="{{ $sub->id }}" @selected(request('subject_id') == $sub->id)>{{ $sub->code }}</option>
++                @endforeach
++            </select>
+         </form>
+ 
+         @if ($enrollments->isEmpty())
+@@ -30,18 +25,30 @@
+         @else
+         <div class="tableWrap">
+             <table class="dataTable">
+-                <thead><tr><th>Student</th><th>Subject</th><th>Term</th><th>Grade</th><th>Remarks</th></tr></thead>
++                <thead>
++                    <tr>
++                        <th class="colCheck"><x-row-check /></th>
++                        <th class="colNum">#</th>
++                        <x-sort-th key="student">Student</x-sort-th>
++                        <x-sort-th key="subject">Subject</x-sort-th>
++                        <th>Term</th>
++                        <x-sort-th key="grade">Grade</x-sort-th>
++                        <th>Remarks</th>
++                    </tr>
++                </thead>
+                 <tbody>
+                     @foreach ($enrollments as $e)
+                     <tr>
++                        <td class="colCheck"><x-row-check :value="$e->id" :label="'Select '.$e->student->full_name.' '.$e->subject->code" /></td>
++                        <td class="colNum">{{ $enrollments->firstItem() + $loop->index }}</td>
+                         <td>{{ $e->student->full_name }}</td>
+-                        <td>{{ $e->subject->code }}</td>
+-                        <td>{{ $e->school_year }} {{ $e->semester }}</td>
++                        <td>{{ $e->subject->code }} – {{ $e->subject->title }}</td>
++                        <td>{{ $e->school_year }} | {{ $e->semester }}</td>
+                         <td>
+                             <form class="inlineForm" method="POST" action="/grades/{{ $e->id }}">
+                                 @csrf @method('PUT')
+                                 <input class="gradeInput" type="number" name="grade" step="0.25" min="1" max="5" value="{{ $e->grade }}">
+-                                <button class="btn btnSmall"><x-icon name="check" />Save</button>
++                                <button class="btn btnSmall btnCreate"><x-icon name="check" />Save</button>
+                             </form>
+                         </td>
+                         <td>{{ $e->remarks }}</td>
+diff --git a/resources/views/layouts/app.blade.php b/resources/views/layouts/app.blade.php
+index 4f21cf4..4b8b332 100644
+--- a/resources/views/layouts/app.blade.php
++++ b/resources/views/layouts/app.blade.php
+@@ -16,13 +16,14 @@
+     $main = $me->isStudent()
+         ? [['my-records', 'My records', 'file-analytics']]
+         : [
++            // in the order a student is enrolled: add the student, check the course and subjects, enroll, grade, report
+             ['dashboard', 'Dashboard', 'dashboard'],
+-            ['enrollments', 'Enrollment', 'clipboard-list'],
+             ['students', 'Students', 'graduation-hat'],
+-            ['grades', 'Grades', 'field-number'],
+             ['courses', 'Courses', 'book'],
+-            ['reports', 'Reports', 'file-analytics'],
+             ['subjects', 'Subjects', 'article'],
++            ['enrollments', 'Enrollment', 'clipboard-list'],
++            ['grades', 'Grades', 'field-number'],
++            ['reports', 'Reports', 'file-analytics'],
+         ];
+     $account = array_filter([
+         $me->isAdmin() ? ['users', 'Users', 'users'] : null,
+diff --git a/resources/views/my_records.blade.php b/resources/views/my_records.blade.php
+index 5041140..225e5bd 100644
+--- a/resources/views/my_records.blade.php
++++ b/resources/views/my_records.blade.php
+@@ -18,7 +18,7 @@
+     @else
+         <section class="panel">
+             <h2>{{ $student->full_name }}</h2>
+-            <p class="muted">ID {{ $student->student_id }} · {{ $student->course->code }} · Year {{ $student->year }} · Section {{ $student->section }} · {{ $student->status }}</p>
++            <p class="muted">ID {{ $student->student_id }} | {{ $student->course->code }} | Year {{ $student->year }} | Section {{ $student->section }} | {{ $student->status }}</p>
+             <p>General weighted average: <strong>{{ $gpa ? number_format($gpa, 2) : 'Not available yet' }}</strong></p>
+             <div class="tableWrap">
+                 <table class="dataTable">
+diff --git a/resources/views/partials/search_bar.blade.php b/resources/views/partials/search_bar.blade.php
+new file mode 100644
+index 0000000..93a8fe4
+--- /dev/null
++++ b/resources/views/partials/search_bar.blade.php
+@@ -0,0 +1,13 @@
++{{-- Rounded search field with a dark search button joined on the right. Pass $placeholder to change the hint. --}}
++<div class="searchBar">
++    <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ $placeholder ?? 'Search...' }}" aria-label="{{ $placeholder ?? 'Search' }}">
++    @if (request('q'))
++    <button type="button" class="searchClear" title="Clear search" aria-label="Clear search" onclick="this.form.q.value=''; this.form.requestSubmit();"><x-icon name="x" /></button>
++    @endif
++    <button type="submit" class="searchBtn" title="Search" aria-label="Search"><x-icon name="search" /></button>
++</div>
++{{-- keep the chosen column sort when searching or filtering --}}
++@if (request('sort'))
++<input type="hidden" name="sort" value="{{ request('sort') }}">
++<input type="hidden" name="dir" value="{{ request('dir') }}">
++@endif
+diff --git a/resources/views/partials/sort_buttons.blade.php b/resources/views/partials/sort_buttons.blade.php
+deleted file mode 100644
+index 9f7a3d4..0000000
+--- a/resources/views/partials/sort_buttons.blade.php
++++ /dev/null
+@@ -1,4 +0,0 @@
+-{{-- Icon-only sort buttons. Pass formId to submit a form elsewhere on the page. --}}
+-@php $attr = isset($formId) ? ' form="'.e($formId).'"' : ''; @endphp
+-<button type="submit" name="sort" value="az" class="btn sortBtn{{ request('sort') === 'az' ? ' btnActive' : '' }}"{!! $attr !!} title="Sort A to Z" aria-label="Sort A to Z"><x-icon name="sort-a-z" /><span class="btnText">A to Z</span></button>
+-<button type="submit" name="sort" value="za" class="btn sortBtn{{ request('sort') === 'za' ? ' btnActive' : '' }}"{!! $attr !!} title="Sort Z to A" aria-label="Sort Z to A"><x-icon name="sort-z-a" /><span class="btnText">Z to A</span></button>
+diff --git a/resources/views/reports/grades.blade.php b/resources/views/reports/grades.blade.php
+index eef5191..30d9e07 100644
+--- a/resources/views/reports/grades.blade.php
++++ b/resources/views/reports/grades.blade.php
+@@ -6,8 +6,8 @@
+ <main class="appShell">
+     <section class="panel">
+         <h2>Grade report</h2>
+-        <p><strong>{{ $student->full_name }}</strong> · ID {{ $student->student_id }}<br>
+-            {{ $student->course->code }} – {{ $student->course->name }} · Year {{ $student->year }} · Section {{ $student->section }}</p>
++        <p><strong>{{ $student->full_name }}</strong> | ID {{ $student->student_id }}<br>
++            {{ $student->course->code }} – {{ $student->course->name }} | Year {{ $student->year }} | Section {{ $student->section }}</p>
+ 
+         <div class="tableWrap">
+             <table class="dataTable">
+@@ -32,7 +32,7 @@
+ 
+         <div class="noPrint">
+             <button type="button" class="btn btnPrimary" onclick="window.print()"><x-icon name="printer" />Print</button>
+-            <a class="btn" href="/reports"><x-icon name="x" />Back</a>
++            <a class="btn" href="{{ request('from') === 'students' ? '/students' : '/reports' }}"><x-icon name="x" />Back</a>
+         </div>
+     </section>
+ </main>
+diff --git a/resources/views/reports/index.blade.php b/resources/views/reports/index.blade.php
+index dc6545e..4e9c1e8 100644
+--- a/resources/views/reports/index.blade.php
++++ b/resources/views/reports/index.blade.php
+@@ -8,34 +8,28 @@
+ 
+     <section class="panel">
+         {{-- Zone 1: filters --}}
+-        <form id="reportForm" class="searchForm noPrint" method="GET" action="/reports" data-autosubmit>
+-            <div class="searchInputs">
+-                <input type="search" name="q" value="{{ request('q') }}" placeholder="Search name or ID" aria-label="Search">
+-                <select name="course_id" aria-label="Course">
+-                    <option value="">All courses</option>
+-                    @foreach ($courses as $c)
+-                    <option value="{{ $c->id }}" @selected((string) request('course_id') === (string) $c->id)>{{ $c->code }}</option>
+-                    @endforeach
+-                </select>
+-                <select name="status" aria-label="Status">
+-                    <option value="">All statuses</option>
+-                    @foreach (\App\Models\Student::STATUSES as $st)
+-                    <option value="{{ $st }}" @selected(request('status') == $st)>{{ $st }}</option>
+-                    @endforeach
+-                </select>
+-            </div>
+-            <button class="btn"><x-icon name="search" /><span class="btnText">Search</span></button>
+-            <a class="btn" href="/reports"><x-icon name="x" /><span class="btnText">Clear</span></a>
++        <div class="toolbarRow reportToolbar noPrint">
++        <form id="reportForm" class="searchForm" method="GET" action="/reports" data-autosubmit>
++            @include('partials.search_bar', ['placeholder' => 'Search name or ID'])
++            <select name="course_id" aria-label="Course">
++                <option value="">All courses</option>
++                @foreach ($courses as $c)
++                <option value="{{ $c->id }}" @selected((string) request('course_id') === (string) $c->id)>{{ $c->code }}</option>
++                @endforeach
++            </select>
++            <select name="status" aria-label="Status">
++                <option value="">All statuses</option>
++                @foreach (\App\Models\Student::STATUSES as $st)
++                <option value="{{ $st }}" @selected(request('status') == $st)>{{ $st }}</option>
++                @endforeach
++            </select>
+         </form>
+-
+-        {{-- Zone 2: results and actions --}}
+-        <div class="resultsBar noPrint">
+-            <p class="muted">Total: {{ $students->count() }} student(s) · Generated {{ now()->format('M j, Y g:i A') }}</p>
+             <div class="resultsActions">
+-                @include('partials.sort_buttons', ['formId' => 'reportForm'])
+-                <a id="exportCsv" class="btn" href="/reports/students.csv?{{ http_build_query(request()->only('q', 'course_id', 'status', 'sort')) }}"><x-icon name="file-csv" /><span class="btnText">Export CSV</span></a>
+-                <button type="button" id="printReport" class="btn" onclick="window.print()"><x-icon name="printer" /><span class="btnText">Print</span></button>
++                <a id="exportCsv" class="btn btnTool" data-base="/reports/students.csv?{{ http_build_query(request()->only('q', 'course_id', 'status', 'sort', 'dir')) }}" href="/reports/students.csv?{{ http_build_query(request()->only('q', 'course_id', 'status', 'sort', 'dir')) }}"><x-icon name="file-csv" /><span class="btnText">Export CSV</span></a>
++                <button type="button" id="printReport" class="btn btnTool" onclick="window.print()"><x-icon name="printer" /><span class="btnText">Print</span></button>
+             </div>
++
++            <p class="muted resultsCount">Total: {{ $students->count() }} student(s) | Generated {{ now()->format('M. d, Y g:i A') }}</p>
+         </div>
+ 
+         {{-- Zone 3: table --}}
+@@ -44,13 +38,27 @@
+         @else
+         <div class="tableWrap">
+             <table class="dataTable">
+-                <thead><tr><th>Student ID</th><th>Full name</th><th>Grade report</th><th>Course</th><th>Year</th><th>Section</th><th>Status</th></tr></thead>
++                <thead>
++                    <tr>
++                        <th class="colCheck noPrint"><x-row-check /></th>
++                        <th class="colNum">#</th>
++                        <x-sort-th key="student_id">Student ID</x-sort-th>
++                        <x-sort-th key="name">Full name</x-sort-th>
++                        <th class="noPrint">Grade report</th>
++                        <x-sort-th key="course">Course</x-sort-th>
++                        <x-sort-th key="year">Year</x-sort-th>
++                        <th>Section</th>
++                        <x-sort-th key="status">Status</x-sort-th>
++                    </tr>
++                </thead>
+                 <tbody>
+                     @foreach ($students as $s)
+                     <tr>
++                        <td class="colCheck noPrint"><x-row-check :value="$s->id" :label="'Select '.$s->full_name" /></td>
++                        <td class="colNum">{{ $loop->iteration }}</td>
+                         <td>{{ $s->student_id }}</td>
+                         <td><a href="/reports/grades/{{ $s->id }}">{{ $s->full_name }}</a></td>
+-                        <td><a class="btn btnSmall" href="/reports/grades/{{ $s->id }}" aria-label="Open grade report for {{ $s->full_name }}"><x-icon name="chart-combined" /><span>Open</span></a></td>
++                        <td class="noPrint"><a class="btn btnSmall btnView" href="/reports/grades/{{ $s->id }}" aria-label="Open grade report for {{ $s->full_name }}"><x-icon name="chart-combined" /><span>Open</span></a></td>
+                         <td>{{ $s->course->code }}</td>
+                         <td>{{ $s->year }}</td>
+                         <td>{{ $s->section }}</td>
+diff --git a/resources/views/students/_form.blade.php b/resources/views/students/_form.blade.php
+index ae124a2..02320a4 100644
+--- a/resources/views/students/_form.blade.php
++++ b/resources/views/students/_form.blade.php
+@@ -1,41 +1,77 @@
+-{{-- Inputs shared by the Add form and the Edit page. $student is null when adding. $courses comes from the controller. --}}
+-<div class="formGrid">
+-    <label>Student ID
++{{-- Inputs shared by the Add form and the Edit page. $student is null when adding. $courses comes from the controller.
++     Fields marked with a red asterisk are required. --}}
++<div class="formGrid formGrid3">
++    <label>Student ID <span class="req" aria-hidden="true">*</span>
+         <input type="text" name="student_id" value="{{ old('student_id', $student->student_id ?? '') }}"
+-            inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20" placeholder="Enter the ID number"
++            inputmode="numeric" pattern="[0-9]{8}" maxlength="8" minlength="8" placeholder="8 digits, e.g. 20240001" title="Exactly 8 digits"
+             oninput="this.value = this.value.replace(/[^0-9]/g, '')" required>
+     </label>
+-    <label>Section
+-        <input type="text" name="section" value="{{ old('section', $student->section ?? '') }}"
+-            maxlength="1" placeholder="One capital letter" pattern="[A-Z]" title="One capital letter, A-Z"
+-            oninput="this.value = this.value.toUpperCase().replace(/[^A-Z]/g, '')" required>
++    <fieldset class="radioGroup">
++        <legend>Gender <span class="req" aria-hidden="true">*</span></legend>
++        <div class="radioRow">
++        @foreach (\App\Models\Student::GENDERS as $i => $g)
++        <label class="radioPick">
++            <input class="visuallyHidden" type="radio" name="gender" value="{{ $g }}" @checked(old('gender', $student->gender ?? '') == $g) @if ($i === 0) required @endif>
++            <span class="boxOff"><x-icon name="circle" /></span><span class="boxOn"><x-icon name="check-circle" /></span>
++            <span>{{ $g }}</span>
++        </label>
++        @endforeach
++        </div>
++    </fieldset>
++    <label>Date of birth <span class="req" aria-hidden="true">*</span>
++        <span class="dateWrap">
++            <input type="date" name="birth_date" value="{{ old('birth_date', optional($student?->birth_date)->format('Y-m-d')) }}"
++                max="{{ now()->subDay()->format('Y-m-d') }}" min="1900-01-01" required onclick="this.showPicker && this.showPicker()">
++            <x-icon name="calendar" />
++        </span>
++    </label>
++    <label>Last name <span class="req" aria-hidden="true">*</span>
++        <input type="text" name="last_name" value="{{ old('last_name', $student->last_name ?? '') }}" maxlength="50" placeholder="e.g. Dela Cruz" required>
++    </label>
++    <label>First name <span class="req" aria-hidden="true">*</span>
++        <input type="text" name="first_name" value="{{ old('first_name', $student->first_name ?? '') }}" maxlength="50" placeholder="e.g. Juan" required>
++    </label>
++    <label>Middle name
++        <input type="text" name="middle_name" value="{{ old('middle_name', $student->middle_name ?? '') }}" maxlength="50" placeholder="Optional">
+     </label>
+-    <label class="fieldWide">Full name
+-        <input type="text" name="full_name" value="{{ old('full_name', $student->full_name ?? '') }}" maxlength="100" placeholder="Enter the full name" required>
++    <label>Contact number <span class="req" aria-hidden="true">*</span>
++        <input type="tel" name="contact_number" value="{{ old('contact_number', $student->contact_number ?? '') }}"
++            maxlength="13" pattern="(09|\+639)[0-9]{9}" placeholder="09171234567" title="11 digits starting with 09, or +639 and 9 digits"
++            oninput="this.value = this.value.replace(/[^0-9+]/g, '')" required>
+     </label>
+-    <label class="fieldWide">Course
++    <label class="fieldSpan2">Email <span class="req" aria-hidden="true">*</span>
++        <input type="email" name="email" value="{{ old('email', $student->email ?? '') }}" maxlength="100" placeholder="name@example.com" required>
++    </label>
++    <label class="fieldSpan2">Course <span class="req" aria-hidden="true">*</span>
+         <select name="course_id" required>
+             <option value="" disabled hidden @selected((string) old('course_id', $student->course_id ?? '') === '')>Choose a course…</option>
+             @foreach ($courses as $course)
+-            <option value="{{ $course->id }}" @selected(old('course_id', $student->course_id ?? '') == $course->id)>{{ $course->code }} – {{ $course->name }}</option>
++            @php $taken = $course->students()->count(); $full = $taken >= $course->capacity && ($student->course_id ?? null) != $course->id; @endphp
++            <option value="{{ $course->id }}" @selected(old('course_id', $student->course_id ?? '') == $course->id) @disabled($full)>{{ $course->code }} – {{ $course->name }} ({{ $taken }}/{{ $course->capacity }}{{ $full ? ', full' : '' }})</option>
+             @endforeach
+         </select>
+     </label>
+-    <label>Year
++    <label>Section <span class="req" aria-hidden="true">*</span>
++        <input type="text" name="section" value="{{ old('section', $student->section ?? '') }}"
++            maxlength="1" placeholder="One capital letter" pattern="[A-Z]" title="One capital letter, A-Z"
++            oninput="this.value = this.value.toUpperCase().replace(/[^A-Z]/g, '')" required>
++    </label>
++    <label>Year <span class="req" aria-hidden="true">*</span>
+         <select name="year" required>
+             @foreach (range(1, 5) as $y)
+             <option value="{{ $y }}" @selected(old('year', $student->year ?? 1) == $y)>Year {{ $y }}</option>
+             @endforeach
+         </select>
+     </label>
+-    <label>Status
++    <label>Status <span class="req" aria-hidden="true">*</span>
+         <select name="status" required>
+             @foreach (\App\Models\Student::STATUSES as $st)
+             <option value="{{ $st }}" @selected(old('status', $student->status ?? 'Enrolled') == $st)>{{ $st }}</option>
+             @endforeach
+         </select>
+     </label>
+-    <label class="fieldWide">Photo (optional, image up to 2 MB)
++    <label>Photo (optional, up to 2 MB)
+         <input type="file" name="photo" accept="image/*">
+     </label>
+ </div>
++<p class="reqNote"><span class="req">*</span> Required field</p>
+diff --git a/resources/views/students/index.blade.php b/resources/views/students/index.blade.php
+index 4cb49eb..121ff7d 100644
+--- a/resources/views/students/index.blade.php
++++ b/resources/views/students/index.blade.php
+@@ -19,63 +19,70 @@
+     </section>
+ 
+     <section class="panel">
+-        <form id="searchForm" class="searchForm" method="GET" action="/students">
+-            <div class="searchInputs">
+-                <input type="search" name="q" value="{{ request('q') }}" placeholder="Search ID, name or course">
+-                <select name="status">
+-                    <option value="">All statuses</option>
+-                    @foreach (\App\Models\Student::STATUSES as $st)
+-                    <option value="{{ $st }}" @selected(request('status') == $st)>{{ $st }}</option>
+-                    @endforeach
+-                </select>
+-            </div>
+-            @include('partials.sort_buttons')
+-            <button class="btn"><x-icon name="search" /><span class="btnText">Search</span></button>
+-            <a class="btn" href="/students"><x-icon name="x" /><span class="btnText">Clear</span></a>
++        <form id="searchForm" class="searchForm" method="GET" action="/students" data-autosubmit>
++            @include('partials.search_bar', ['placeholder' => 'Search ID, name or course'])
++            <select name="status" aria-label="Status">
++                <option value="">All statuses</option>
++                @foreach (\App\Models\Student::STATUSES as $st)
++                <option value="{{ $st }}" @selected(request('status') == $st)>{{ $st }}</option>
++                @endforeach
++            </select>
+         </form>
+ 
+         @if ($students->isEmpty())
+         <div class="emptyState">No students found. Add one above to get started.</div>
+         @else
++                @if (auth()->user()->isAdmin())
++        <form method="POST" action="/students/bulk-delete" class="bulkBar" data-bulk data-confirm="Delete the selected students? This cannot be undone." hidden>
++            @csrf
++            <span class="bulkCount" aria-live="polite"></span>
++            <button class="btn btnDanger bulkDelete"><x-icon name="trash" />Delete selected</button>
++        </form>
++        @endif
+         <div class="tableWrap">
+             <table class="dataTable">
+                 <thead>
+                     <tr>
+-                        <th>Photo</th>
+-                        <th>Student ID</th>
+-                        <th>Full name</th>
+-                        <th>Course</th>
+-                        <th>Year</th>
+-                        <th>Section</th>
+-                        <th>Status</th>
+-                        <th>Added</th>
++                        <th class="colCheck"><x-row-check /></th>
++                        <th class="colNum">#</th>
++                        <x-sort-th key="student_id">Student ID</x-sort-th>
++                        <x-sort-th key="name">Full name</x-sort-th>
++                        <x-sort-th key="course">Course</x-sort-th>
++                        <x-sort-th key="year">Year &amp; section</x-sort-th>
++                        <x-sort-th key="status">Status</x-sort-th>
++                        <x-sort-th key="joined">Joined</x-sort-th>
+                         <th>Actions</th>
+                     </tr>
+                 </thead>
+                 <tbody>
+                     @foreach ($students as $student)
+                     <tr>
++                        <td class="colCheck"><x-row-check :value="$student->id" :label="'Select '.$student->full_name" /></td>
++                        <td class="colNum">{{ $students->firstItem() + $loop->index }}</td>
++                        <td>{{ $student->student_id }}</td>
+                         <td>
+-                            @if ($student->photo)
+-                            <img class="avatar" src="{{ asset('storage/'.$student->photo) }}" alt="Photo of {{ $student->full_name }}">
+-                            @endif
++                            <span class="nameCell">
++                                @if ($student->photo)
++                                <img class="avatar" src="{{ asset('storage/'.$student->photo) }}" alt="Photo of {{ $student->full_name }}">
++                                @else
++                                <span class="avatar avatarBlank" aria-hidden="true">{{ mb_substr($student->first_name ?: $student->full_name, 0, 1) }}</span>
++                                @endif
++                                <span class="studentName">{{ $student->full_name }}</span>
++                            </span>
+                         </td>
+-                        <td>{{ $student->student_id }}</td>
+-                        <td>{{ $student->full_name }}</td>
+                         <td title="{{ $student->course->name }}">{{ $student->course->code }}</td>
+-                        <td>Year {{ $student->year }}</td>
+-                        <td>{{ $student->section }}</td>
++                        <td class="nowrap">{{ $student->year }}-{{ $student->section }}</td>
+                         <td><span class="badge badge{{ str_replace(' ', '', $student->status) }}">{{ $student->status }}</span></td>
+-                        <td>{{ $student->created_at->format('M j, Y') }}</td>
++                        <td class="nowrap">{{ $student->created_at->format('M. d, Y') }}</td>
+                         <td>
+                             <div class="rowActions">
+-                                <a class="btn btnSmall" href="/students/{{ $student->id }}/edit"><x-icon name="edit" />Edit</a>
+-                                <a class="btn btnSmall" href="/reports/grades/{{ $student->id }}"><x-icon name="chart-combined" />Grades</a>
++                                <a class="btn btnSmall btnIcon btnEdit" href="/students/{{ $student->id }}/edit" title="Edit" aria-label="Edit"><x-icon name="edit" /><span class="btnText">Edit</span></a>
++                                <a class="btn btnSmall btnIcon btnView" href="/reports/grades/{{ $student->id }}?from=students" title="Grades" aria-label="Grades"><x-icon name="chart-combined" /><span class="btnText">Grades</span></a>
+                                 @if (auth()->user()->isAdmin())
+                                 <form method="POST" action="/students/{{ $student->id }}" data-confirm="Delete this student? This cannot be undone.">
+                                     @csrf
+                                     @method('DELETE')
+-                                    <button class="btn btnSmall btnDanger"><x-icon name="trash" />Delete</button>
++                                    <button class="btn btnSmall btnDanger btnIcon" title="Delete" aria-label="Delete"><x-icon name="trash" /><span class="btnText">Delete</span></button>
+                                 </form>
+                                 @endif
+                             </div>
+diff --git a/resources/views/subjects/_form.blade.php b/resources/views/subjects/_form.blade.php
+index 4c186b4..74a4255 100644
+--- a/resources/views/subjects/_form.blade.php
++++ b/resources/views/subjects/_form.blade.php
+@@ -1,19 +1,20 @@
+ <div class="formGrid">
+-    <label>Subject code
++    <label>Subject code <span class="req" aria-hidden="true">*</span>
+         <input type="text" name="code" value="{{ old('code', $subject->code ?? '') }}" maxlength="15" required>
+     </label>
+-    <label>Units
++    <label>Units <span class="req" aria-hidden="true">*</span>
+         <input type="number" name="units" value="{{ old('units', $subject->units ?? 3) }}" min="1" max="6" required>
+     </label>
+-    <label class="fieldWide">Title
++    <label class="fieldWide">Title <span class="req" aria-hidden="true">*</span>
+         <input type="text" name="title" value="{{ old('title', $subject->title ?? '') }}" maxlength="120" required>
+     </label>
+-    <label class="fieldWide">Course (optional)
+-        <select name="course_id">
+-            <option value="">Any course</option>
++    <label class="fieldWide">Course <span class="req" aria-hidden="true">*</span>
++        <select name="course_id" required>
++            <option value="" disabled hidden @selected((string) old('course_id', $subject->course_id ?? '') === '')>Choose a course…</option>
+             @foreach ($courses as $course)
+             <option value="{{ $course->id }}" @selected(old('course_id', $subject->course_id ?? '') == $course->id)>{{ $course->code }} – {{ $course->name }}</option>
+             @endforeach
+         </select>
+     </label>
+ </div>
++<p class="reqNote"><span class="req">*</span> Required field</p>
+diff --git a/resources/views/subjects/index.blade.php b/resources/views/subjects/index.blade.php
+index e5be070..12b529f 100644
+--- a/resources/views/subjects/index.blade.php
++++ b/resources/views/subjects/index.blade.php
+@@ -16,41 +16,55 @@
+     </section>
+ 
+     <section class="panel">
+-        <form class="searchForm" method="GET" action="/subjects">
+-            <div class="searchInputs">
+-                <input type="search" name="q" value="{{ request('q') }}" placeholder="Search code or title">
+-                <select name="course_id">
+-                    <option value="">All courses</option>
+-                    @foreach ($courses as $c)
+-                    <option value="{{ $c->id }}" @selected(request('course_id') == $c->id)>{{ $c->code }}</option>
+-                    @endforeach
+-                </select>
+-            </div>
+-            <button class="btn"><x-icon name="search" /><span class="btnText">Search</span></button>
+-            <a class="btn" href="/subjects"><x-icon name="x" /><span class="btnText">Clear</span></a>
+-            @include('partials.sort_buttons')
++        <form class="searchForm" method="GET" action="/subjects" data-autosubmit>
++            @include('partials.search_bar', ['placeholder' => 'Search code or title'])
++            <select name="course_id" aria-label="Course">
++                <option value="">All courses</option>
++                @foreach ($courses as $c)
++                <option value="{{ $c->id }}" @selected(request('course_id') == $c->id)>{{ $c->code }}</option>
++                @endforeach
++            </select>
+         </form>
+ 
+         @if ($subjects->isEmpty())
+         <div class="emptyState">No subjects found.</div>
+         @else
++                @if (auth()->user()->isAdmin())
++        <form method="POST" action="/subjects/bulk-delete" class="bulkBar" data-bulk data-confirm="Delete the selected subjects? This cannot be undone." hidden>
++            @csrf
++            <span class="bulkCount" aria-live="polite"></span>
++            <button class="btn btnDanger bulkDelete"><x-icon name="trash" />Delete selected</button>
++        </form>
++        @endif
+         <div class="tableWrap">
+             <table class="dataTable">
+-                <thead><tr><th>Code</th><th>Title</th><th>Units</th><th>Course</th><th>Actions</th></tr></thead>
++                <thead>
++                    <tr>
++                        <th class="colCheck"><x-row-check /></th>
++                        <th class="colNum">#</th>
++                        <x-sort-th key="code">Code</x-sort-th>
++                        <x-sort-th key="title">Title</x-sort-th>
++                        <x-sort-th key="units">Units</x-sort-th>
++                        <x-sort-th key="course">Course</x-sort-th>
++                        <th>Actions</th>
++                    </tr>
++                </thead>
+                 <tbody>
+                     @foreach ($subjects as $subject)
+                     <tr>
++                        <td class="colCheck"><x-row-check :value="$subject->id" :label="'Select '.$subject->code" /></td>
++                        <td class="colNum">{{ $subjects->firstItem() + $loop->index }}</td>
+                         <td>{{ $subject->code }}</td>
+                         <td>{{ $subject->title }}</td>
+                         <td>{{ $subject->units }}</td>
+                         <td>{{ $subject->course->code ?? 'Any' }}</td>
+                         <td>
+                             <div class="rowActions">
+-                                <a class="btn btnSmall" href="/subjects/{{ $subject->id }}/edit"><x-icon name="edit" />Edit</a>
++                                <a class="btn btnSmall btnIcon btnEdit" href="/subjects/{{ $subject->id }}/edit" title="Edit" aria-label="Edit"><x-icon name="edit" /><span class="btnText">Edit</span></a>
+                                 @if (auth()->user()->isAdmin())
+                                 <form method="POST" action="/subjects/{{ $subject->id }}" data-confirm="Delete this subject? This cannot be undone.">
+                                     @csrf @method('DELETE')
+-                                    <button class="btn btnSmall btnDanger"><x-icon name="trash" />Delete</button>
++                                    <button class="btn btnSmall btnDanger btnIcon" title="Delete" aria-label="Delete"><x-icon name="trash" /><span class="btnText">Delete</span></button>
+                                 </form>
+                                 @endif
+                             </div>
+diff --git a/resources/views/users/_form.blade.php b/resources/views/users/_form.blade.php
+index ff97ce2..17750d8 100644
+--- a/resources/views/users/_form.blade.php
++++ b/resources/views/users/_form.blade.php
+@@ -1,21 +1,35 @@
+ <div class="formGrid">
+-    <label>Name
++    <label>Name <span class="req" aria-hidden="true">*</span>
+         <input type="text" name="name" value="{{ old('name', $user->name ?? '') }}" maxlength="100" required>
+     </label>
+-    <label>Email
++    <label>Email <span class="req" aria-hidden="true">*</span>
+         <input type="email" name="email" value="{{ old('email', $user->email ?? '') }}" required>
+     </label>
+-    <label>Password {{ $user ? '(leave empty to keep)' : '(at least 8 characters)' }}
++    <label>Password {{ $user ? '(leave empty to keep)' : '(at least 8 characters)' }} @unless ($user)<span class="req" aria-hidden="true">*</span>@endunless
+         <div class="pwWrap">
+             <input type="password" name="password" {{ $user ? '' : 'required' }}>
+             <button type="button" class="pwToggle" data-toggle-password aria-label="Show password" aria-pressed="false"><span class="iconShow"><x-icon name="eye" /></span><span class="iconHide"><x-icon name="eye-closed" /></span></button>
+         </div>
+     </label>
+-    <label>Role
+-        <select name="role" required>
++    <label>Role <span class="req" aria-hidden="true">*</span>
++        <select name="role" required data-role-select>
+             @foreach (\App\Models\User::ROLES as $role)
+             <option value="{{ $role }}" @selected(old('role', $user->role ?? 'staff') == $role)>{{ $role }}</option>
+             @endforeach
+         </select>
+     </label>
++    {{-- Job title for admins and staff (e.g. Registrar, Clerk). Hidden for students. --}}
++    <label class="fieldWide" data-designation>Designation <span class="req" aria-hidden="true">*</span>
++        <span class="comboWrap">
++        <input type="text" name="designation" value="{{ old('designation', $user->designation ?? '') }}" maxlength="60"
++            list="designationOptions" placeholder="e.g. Registrar" autocomplete="off">
++        <x-icon name="chevron-down" />
++        </span>
++        <datalist id="designationOptions">
++            @foreach (['System Administrator', 'Registrar', 'Assistant Registrar', 'Records Clerk', 'Enrollment Officer', 'Program Head', 'Dean'] as $d)
++            <option value="{{ $d }}"></option>
++            @endforeach
++        </datalist>
++    </label>
+ </div>
++<p class="reqNote"><span class="req">*</span> Required field</p>
+diff --git a/resources/views/users/index.blade.php b/resources/views/users/index.blade.php
+index 17b4638..1036ba5 100644
+--- a/resources/views/users/index.blade.php
++++ b/resources/views/users/index.blade.php
+@@ -18,20 +18,22 @@
+         </form>
+     </section>
+ 
++    <div class="toolbarRow">
+     <form class="searchForm" method="GET" action="/users">
+-        <div class="searchInputs">
+-            <input type="search" name="q" value="{{ request('q') }}" placeholder="Search name or email">
+-        </div>
+-        <button class="btn"><x-icon name="search" /><span class="btnText">Search</span></button>
+-        <a class="btn" href="/users"><x-icon name="x" /><span class="btnText">Clear</span></a>
+-            @include('partials.sort_buttons')
++        @include('partials.search_bar', ['placeholder' => 'Search name or email'])
++        @if ($only)<input type="hidden" name="group" value="{{ $only }}">@endif
+     </form>
+ 
++    {{-- Pills show one group at a time; "All" shows every group --}}
+     <nav class="roleTabs" aria-label="Account groups">
+-        @foreach ($groups as $role => $group)
+-        <a href="#{{ $role }}s">{{ $group['label'] }} ({{ $group['users']->total() }})</a>
++        <a href="{{ request()->fullUrlWithQuery(['group' => null, 'admin_page' => null, 'staff_page' => null, 'student_page' => null]) }}"
++            @class(['active' => ! $only]) @if (! $only) aria-current="page" @endif>All ({{ array_sum($counts) }})</a>
++        @foreach (\App\Http\Controllers\UserController::GROUPS as $role => $label)
++        <a href="{{ request()->fullUrlWithQuery(['group' => $role, 'admin_page' => null, 'staff_page' => null, 'student_page' => null]) }}"
++            @class(['active' => $only === $role]) @if ($only === $role) aria-current="page" @endif>{{ $label }} ({{ $counts[$role] }})</a>
+         @endforeach
+     </nav>
++    </div>
+ 
+     @foreach ($groups as $role => $group)
+     <section class="panel" id="{{ $role }}s">
+@@ -39,22 +41,52 @@
+         @if ($group['users']->isEmpty())
+         <div class="emptyState">No {{ strtolower($group['label']) }} found.</div>
+         @else
++                @if (auth()->user()->isAdmin())
++        <form method="POST" action="/users/bulk-delete" class="bulkBar" data-bulk data-confirm="Delete the selected accounts? This cannot be undone." hidden>
++            @csrf
++            <span class="bulkCount" aria-live="polite"></span>
++            <button class="btn btnDanger bulkDelete"><x-icon name="trash" />Delete selected</button>
++        </form>
++        @endif
+         <div class="tableWrap">
+             <table class="dataTable">
+-                <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr></thead>
++                <thead>
++                    <tr>
++                        <th class="colCheck"><x-row-check /></th>
++                        <th class="colNum">#</th>
++                        <x-sort-th key="name">Name</x-sort-th>
++                        <th>Email</th>
++                        @if ($role === 'student')
++                        <x-sort-th key="course">Course</x-sort-th>
++                        @else
++                        <x-sort-th key="designation">Designation</x-sort-th>
++                        @endif
++                        <th>Role</th>
++                        <x-sort-th key="joined">Joined</x-sort-th>
++                        <th>Actions</th>
++                    </tr>
++                </thead>
+                 <tbody>
+                     @foreach ($group['users'] as $u)
+                     <tr>
++                        <td class="colCheck"><x-row-check :value="$u->id" :label="'Select '.$u->name" /></td>
++                        <td class="colNum">{{ $group['users']->firstItem() + $loop->index }}</td>
+                         <td>{{ $u->name }}</td>
+                         <td>{{ $u->email }}</td>
++                        @if ($role === 'student')
++                        <td title="{{ $u->student?->course?->name }}">{{ $u->student?->course?->code ?? 'Not linked' }}</td>
++                        @else
++                        <td>{{ $u->designation ?? '–' }}</td>
++                        @endif
+                         <td><span class="badge badge{{ $u->role }}">{{ $u->role }}</span></td>
++                        <td class="nowrap">{{ $u->created_at?->format('M. d, Y') }}</td>
+                         <td>
+                             <div class="rowActions">
+-                                <a class="btn btnSmall" href="/users/{{ $u->id }}/edit"><x-icon name="edit" />Edit</a>
++                                <a class="btn btnSmall btnIcon btnEdit" href="/users/{{ $u->id }}/edit" title="Edit" aria-label="Edit"><x-icon name="edit" /><span class="btnText">Edit</span></a>
+                                 @if ($u->id !== auth()->id())
+                                 <form method="POST" action="/users/{{ $u->id }}" data-confirm="Delete the account of {{ $u->name }}? This cannot be undone.">
+                                     @csrf @method('DELETE')
+-                                    <button class="btn btnSmall btnDanger"><x-icon name="trash" />Delete</button>
++                                    <button class="btn btnSmall btnDanger btnIcon" title="Delete" aria-label="Delete"><x-icon name="trash" /><span class="btnText">Delete</span></button>
+                                 </form>
+                                 @endif
+                             </div>
+diff --git a/routes/web.php b/routes/web.php
+index a3a4f26..de2b32b 100644
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -48,6 +48,11 @@
+ 
+     // Admin only: deleting records and managing user accounts
+     Route::middleware('role:admin')->group(function () {
++        Route::post('/students/bulk-delete', [StudentController::class, 'bulkDestroy']);
++        Route::post('/courses/bulk-delete', [CourseController::class, 'bulkDestroy']);
++        Route::post('/subjects/bulk-delete', [SubjectController::class, 'bulkDestroy']);
++        Route::post('/enrollments/bulk-delete', [EnrollmentController::class, 'bulkDestroy']);
++        Route::post('/users/bulk-delete', [UserController::class, 'bulkDestroy']);
+         Route::delete('/students/{student}', [StudentController::class, 'destroy']);
+         Route::delete('/courses/{course}', [CourseController::class, 'destroy']);
+         Route::delete('/subjects/{subject}', [SubjectController::class, 'destroy']);

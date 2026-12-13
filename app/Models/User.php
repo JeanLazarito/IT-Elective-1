@@ -12,7 +12,7 @@ class User extends Authenticatable
 
     public const ROLES = ['admin', 'staff', 'student'];
 
-    protected $fillable = ['name', 'email', 'password', 'role'];
+    protected $fillable = ['name', 'email', 'password', 'role', 'designation'];
 
     protected $hidden = ['password', 'remember_token'];
 
