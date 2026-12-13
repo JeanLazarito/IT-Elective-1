@@ -19,6 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo('/login');
         // Check the database before any web page (including /login) is built
         $middleware->web(prepend: [EnsureDatabaseAvailable::class]);
+        // Railway (and most hosts) sit behind an HTTPS proxy: trust its X-Forwarded-* headers
+        // so asset() and url() build https:// links instead of http:// (avoids mixed-content errors)
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions) {
         // Database unreachable (MySQL stopped, wrong .env settings, missing database): show a friendly page.
