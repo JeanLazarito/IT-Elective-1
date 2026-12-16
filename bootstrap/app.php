@@ -5,6 +5,7 @@ use App\Http\Middleware\EnsureDatabaseAvailable;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -13,6 +14,16 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Railway terminates HTTPS at its proxy. Trust the forwarded scheme so
+        // Laravel generates HTTPS URLs for assets and redirects.
+        $middleware->trustProxies(
+            at: '*',
+            headers: Request::HEADER_X_FORWARDED_FOR
+                | Request::HEADER_X_FORWARDED_HOST
+                | Request::HEADER_X_FORWARDED_PORT
+                | Request::HEADER_X_FORWARDED_PROTO,
+        );
+
         // Short name used in routes: ->middleware('role:admin,staff')
         $middleware->alias(['role' => CheckRole::class]);
         // Guests who hit a protected page are sent to /login
