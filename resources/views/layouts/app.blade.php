@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title') | SIMS</title>
-    <link rel="stylesheet" href="/css/app.css">
+    <link rel="stylesheet" href="/css/app.css?v=20261217-2">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <script src="/js/app.js" defer></script>
 </head>

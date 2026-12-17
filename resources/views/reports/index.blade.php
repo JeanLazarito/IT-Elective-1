@@ -10,7 +10,7 @@
         {{-- Zone 1: filters --}}
         <div class="toolbarRow reportToolbar noPrint">
         <form id="reportForm" class="searchForm" method="GET" action="/reports" data-autosubmit>
-            @include('partials.search_bar', ['placeholder' => 'Search name or ID'])
+            @include('partials.search_bar', ['placeholder' => 'Search student name or ID'])
             <select name="course_id" aria-label="Course">
                 <option value="">All courses</option>
                 @foreach ($courses as $c)

@@ -274,7 +274,8 @@ a:hover {
 }
 
 .narrow {
-    max-width: 640px;
+    width: min(100% - 2rem, 1100px);
+    max-width: 1100px;
 }
 
 .pageHead {
@@ -1651,7 +1652,17 @@ input[type="search"]::-webkit-search-cancel-button {
 
 /* Hide the browser's own dropdown arrow on the student search (the datalist still lists students) */
 #studentSearch::-webkit-calendar-picker-indicator {
-    display: none;
+    display: none !important;
+    opacity: 0;
+}
+
+#studentSearch::-webkit-list-button {
+    display: none !important;
+}
+
+#studentSearch {
+    appearance: none;
+    -webkit-appearance: none;
 }
 
 /* Subject tick boxes: square / check-square icons */

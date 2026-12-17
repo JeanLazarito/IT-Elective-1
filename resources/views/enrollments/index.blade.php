@@ -103,6 +103,7 @@
                     <tr>
                         <th class="colCheck"><x-row-check /></th>
                         <th class="colNum">#</th>
+                        <x-sort-th key="student_id">Student ID</x-sort-th>
                         <x-sort-th key="student">Student</x-sort-th>
                         <x-sort-th key="subject">Subject</x-sort-th>
                         <x-sort-th key="school_year">School year</x-sort-th>
@@ -115,6 +116,7 @@
                     <tr>
                         <td class="colCheck"><x-row-check :value="$e->id" :label="'Select '.$e->student->full_name.' '.$e->subject->code" /></td>
                         <td class="colNum">{{ $enrollments->firstItem() + $loop->index }}</td>
+                        <td>{{ $e->student->student_id }}</td>
                         <td>{{ $e->student->full_name }}</td>
                         <td>{{ $e->subject->code }} – {{ $e->subject->title }}</td>
                         <td>{{ $e->school_year }}</td>

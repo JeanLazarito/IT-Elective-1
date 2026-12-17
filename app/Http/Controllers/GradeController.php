@@ -23,6 +23,7 @@ class GradeController extends Controller
             $query->where('subject_id', $request->subject_id);
         }
         $this->applySort($query, $request, [
+            'student_id' => '(SELECT student_id FROM students WHERE students.id = enrollments.student_id)',
             'student' => '(SELECT full_name FROM students WHERE students.id = enrollments.student_id)',
             'subject' => '(SELECT code FROM subjects WHERE subjects.id = enrollments.subject_id)',
             'grade' => 'grade',

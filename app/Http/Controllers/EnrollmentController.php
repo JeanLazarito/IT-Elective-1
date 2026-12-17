@@ -20,6 +20,7 @@ class EnrollmentController extends Controller
             $query->whereHas('student', fn ($s) => $s->where(fn ($w) => $w->where('full_name', 'like', "%$q%")->orWhere('student_id', 'like', "%$q%")));
         }
         $this->applySort($query, $request, [
+            'student_id' => '(SELECT student_id FROM students WHERE students.id = enrollments.student_id)',
             'student' => '(SELECT full_name FROM students WHERE students.id = enrollments.student_id)',
             'subject' => '(SELECT code FROM subjects WHERE subjects.id = enrollments.subject_id)',
             'school_year' => 'school_year',
